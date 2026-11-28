@@ -508,9 +508,9 @@ pub fn filter_gh_pr_checks(stdout: &str) -> String {
         }
 
         let lower = trimmed.to_lowercase();
-        if lower.contains("pass") || lower.contains("✓") || lower.contains("[ok]") {
+        if lower.contains("pass") || lower.contains("\u{2713}") || lower.contains("[ok]") {
             passed += 1;
-        } else if lower.contains("fail") || lower.contains("✕") || lower.contains("error") {
+        } else if lower.contains("fail") || lower.contains("\u{2715}") || lower.contains("error") {
             failed += 1;
             failed_checks.push(trimmed.to_string());
         } else if lower.contains("pending") || lower.contains("in_progress") || lower.contains("queued") {
@@ -558,10 +558,10 @@ pub fn filter_gh_run_view(stdout: &str) -> String {
 
     for line in stdout.lines() {
         let trimmed = line.trim();
-        if trimmed.starts_with("✓ ") {
+        if trimmed.starts_with("\u{2713} ") {
             continue;
         }
-        if trimmed.starts_with("X ") || trimmed.starts_with("✕ ") || trimmed.contains("FAILED") {
+        if trimmed.starts_with("X ") || trimmed.starts_with("\u{2715} ") || trimmed.contains("FAILED") {
             in_failure = true;
             out.push(trimmed.to_string());
             continue;

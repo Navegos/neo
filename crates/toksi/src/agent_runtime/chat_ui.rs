@@ -18,8 +18,8 @@ use std::sync::mpsc;
 use std::time::Duration;
 
 use crossterm::event::{
-    self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode, KeyEvent, KeyModifiers,
-    MouseButton, MouseEvent, MouseEventKind,
+    self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode, KeyEvent, KeyEventKind,
+    KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
 use crossterm::execute;
 use crossterm::terminal::{
@@ -103,9 +103,32 @@ pub struct HitlApprovalModal {
     pub command_preview: String,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TurnState {
+    Idle,
+    Working,
+    Paused,
+    Aborted,
+}
+
+impl TurnState {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Idle => "idle",
+            Self::Working => "working",
+            Self::Paused => "paused",
+            Self::Aborted => "aborted",
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ChatUiAction {
     SubmitInput(String),
+    QueueEdit(String),
+    PauseTurn,
+    ResumeTurn,
+    AbortTurn,
     Quit,
     CycleMode,
     ToggleDiffPane,
@@ -125,6 +148,13 @@ pub struct ChatUiState {
     pub diff_preview: Option<DiffPreviewPane>,
     pub approval_modal: Option<HitlApprovalModal>,
     pub input_buffer: String,
+    pub cursor_byte: usize,
+    pub kill_ring: String,
+    pub turn_state: TurnState,
+    pub queued_edit: Option<String>,
+    pub hovered_area: Option<String>,
+    pub last_mouse_pos: Option<(u16, u16)>,
+    pub git_context: String,
     pub scroll_offset: u16,
     pub streaming_active: bool,
     pub show_diff_pane: bool,
@@ -137,6 +167,15 @@ impl ChatUiState {
         let mode = OrchestratorMode::WriteCodeBuild;
         let spec = resolve_mode_spec(mode);
         let conn = detect_daemon_connection();
+        let git_context = crate::tools::git_engineer::inspect_repo(&workspace_root)
+            .map(|snap| {
+                format!(
+                    "{}:{}",
+                    snap.role.as_str(),
+                    snap.branch.as_deref().unwrap_or("detached")
+                )
+            })
+            .unwrap_or_else(|| "no-git".to_string());
         Self {
             session_id: session_id.into(),
             workspace_root,
@@ -155,6 +194,13 @@ impl ChatUiState {
             diff_preview: None,
             approval_modal: None,
             input_buffer: String::new(),
+            cursor_byte: 0,
+            kill_ring: String::new(),
+            turn_state: TurnState::Idle,
+            queued_edit: None,
+            hovered_area: None,
+            last_mouse_pos: None,
+            git_context,
             scroll_offset: 0,
             streaming_active: false,
             show_diff_pane: false,
@@ -296,7 +342,154 @@ impl ChatUiState {
         self.scroll_offset = self.scroll_offset.saturating_sub(n);
     }
 
+    pub fn clamp_cursor(&mut self) {
+        let len = self.input_buffer.len();
+        if self.cursor_byte > len {
+            self.cursor_byte = len;
+        }
+        while self.cursor_byte > 0 && !self.input_buffer.is_char_boundary(self.cursor_byte) {
+            self.cursor_byte -= 1;
+        }
+    }
+
+    pub fn insert_text_at_cursor(&mut self, text: &str) {
+        self.clamp_cursor();
+        self.input_buffer.insert_str(self.cursor_byte, text);
+        self.cursor_byte += text.len();
+    }
+
+    fn insert_char_at_cursor(&mut self, ch: char) {
+        self.clamp_cursor();
+        self.input_buffer.insert(self.cursor_byte, ch);
+        self.cursor_byte += ch.len_utf8();
+    }
+
+    fn delete_char_before_cursor(&mut self) {
+        self.clamp_cursor();
+        if self.cursor_byte == 0 {
+            return;
+        }
+        if let Some((idx, _)) = self.input_buffer[..self.cursor_byte].char_indices().next_back() {
+            self.input_buffer.drain(idx..self.cursor_byte);
+            self.cursor_byte = idx;
+        }
+    }
+
+    fn delete_char_at_cursor(&mut self) {
+        self.clamp_cursor();
+        if self.cursor_byte >= self.input_buffer.len() {
+            return;
+        }
+        if let Some(ch) = self.input_buffer[self.cursor_byte..].chars().next() {
+            let end = self.cursor_byte + ch.len_utf8();
+            self.input_buffer.drain(self.cursor_byte..end);
+        }
+    }
+
+    fn move_cursor_left(&mut self) {
+        self.clamp_cursor();
+        if self.cursor_byte > 0
+            && let Some((idx, _)) = self.input_buffer[..self.cursor_byte].char_indices().next_back()
+        {
+            self.cursor_byte = idx;
+        }
+    }
+
+    fn move_cursor_right(&mut self) {
+        self.clamp_cursor();
+        if self.cursor_byte < self.input_buffer.len()
+            && let Some(ch) = self.input_buffer[self.cursor_byte..].chars().next()
+        {
+            self.cursor_byte += ch.len_utf8();
+        }
+    }
+
+    fn move_word_left(&mut self) {
+        self.clamp_cursor();
+        let before = &self.input_buffer[..self.cursor_byte];
+        let mut idx = self.cursor_byte;
+        let mut seen_word = false;
+        for (i, c) in before.char_indices().rev() {
+            if c.is_whitespace() {
+                if seen_word {
+                    break;
+                }
+                idx = i;
+            } else {
+                seen_word = true;
+                idx = i;
+            }
+        }
+        self.cursor_byte = idx;
+    }
+
+    fn move_word_right(&mut self) {
+        self.clamp_cursor();
+        let after = &self.input_buffer[self.cursor_byte..];
+        let mut offset = 0;
+        let mut skipped_word = false;
+        for (i, c) in after.char_indices() {
+            if c.is_whitespace() {
+                if skipped_word {
+                    offset = i;
+                    break;
+                }
+            } else {
+                skipped_word = true;
+            }
+            offset = i + c.len_utf8();
+        }
+        self.cursor_byte += offset;
+    }
+
+    fn kill_to_line_start(&mut self) {
+        self.clamp_cursor();
+        if self.cursor_byte > 0 {
+            self.kill_ring = self.input_buffer.drain(..self.cursor_byte).collect();
+            self.cursor_byte = 0;
+        }
+    }
+
+    fn kill_to_line_end(&mut self) {
+        self.clamp_cursor();
+        if self.cursor_byte < self.input_buffer.len() {
+            self.kill_ring = self.input_buffer.drain(self.cursor_byte..).collect();
+        }
+    }
+
+    fn kill_word_backward(&mut self) {
+        let end = self.cursor_byte;
+        self.move_word_left();
+        let start = self.cursor_byte;
+        if start < end {
+            self.kill_ring = self.input_buffer.drain(start..end).collect();
+        }
+    }
+
     pub fn handle_key_event(&mut self, key: KeyEvent) -> Option<ChatUiAction> {
+        match key.kind {
+            KeyEventKind::Press => {}
+            KeyEventKind::Repeat => {
+                let is_nav_or_erase = matches!(
+                    key.code,
+                    KeyCode::Up
+                        | KeyCode::Down
+                        | KeyCode::Left
+                        | KeyCode::Right
+                        | KeyCode::PageUp
+                        | KeyCode::PageDown
+                        | KeyCode::Home
+                        | KeyCode::End
+                        | KeyCode::Backspace
+                        | KeyCode::Delete
+                );
+                if !is_nav_or_erase {
+                    return None;
+                }
+            }
+            KeyEventKind::Release => return None,
+        }
+
         if let Some(modal) = self.approval_modal.clone() {
             match key.code {
                 KeyCode::Char('y') | KeyCode::Char('Y') | KeyCode::Enter => {
@@ -317,9 +510,90 @@ impl ChatUiState {
             }
         }
 
-        if key.modifiers.contains(KeyModifiers::CONTROL) && matches!(key.code, KeyCode::Char('c') | KeyCode::Char('d')) {
-            self.should_quit = true;
-            return Some(ChatUiAction::Quit);
+        if key.modifiers.contains(KeyModifiers::CONTROL) {
+            match key.code {
+                KeyCode::Char('c') | KeyCode::Char('d') => {
+                    self.should_quit = true;
+                    return Some(ChatUiAction::Quit);
+                }
+                KeyCode::Char('p') => {
+                    if self.turn_state == TurnState::Paused {
+                        self.turn_state = if self.streaming_active {
+                            TurnState::Working
+                        } else {
+                            TurnState::Idle
+                        };
+                        self.status_notice = "Resumed".to_string();
+                        return Some(ChatUiAction::ResumeTurn);
+                    } else if self.streaming_active || self.turn_state == TurnState::Working {
+                        self.turn_state = TurnState::Paused;
+                        self.status_notice = "Paused".to_string();
+                        return Some(ChatUiAction::PauseTurn);
+                    }
+                    return None;
+                }
+                KeyCode::Char('x') => {
+                    self.turn_state = TurnState::Aborted;
+                    self.streaming_active = false;
+                    self.queued_edit = None;
+                    self.status_notice = "Turn aborted".to_string();
+                    return Some(ChatUiAction::AbortTurn);
+                }
+                KeyCode::Char('a') => {
+                    self.cursor_byte = 0;
+                    return None;
+                }
+                KeyCode::Char('e') => {
+                    self.cursor_byte = self.input_buffer.len();
+                    return None;
+                }
+                KeyCode::Char('u') => {
+                    self.kill_to_line_start();
+                    return None;
+                }
+                KeyCode::Char('k') => {
+                    self.kill_to_line_end();
+                    return None;
+                }
+                KeyCode::Char('w') => {
+                    self.kill_word_backward();
+                    return None;
+                }
+                KeyCode::Char('y') => {
+                    let yanked = self.kill_ring.clone();
+                    if !yanked.is_empty() {
+                        self.insert_text_at_cursor(&yanked);
+                    }
+                    return None;
+                }
+                KeyCode::Left => {
+                    self.move_word_left();
+                    return None;
+                }
+                KeyCode::Right => {
+                    self.move_word_right();
+                    return None;
+                }
+                _ => {}
+            }
+        }
+
+        if key.modifiers.contains(KeyModifiers::ALT) {
+            match key.code {
+                KeyCode::Left => {
+                    self.move_word_left();
+                    return None;
+                }
+                KeyCode::Right => {
+                    self.move_word_right();
+                    return None;
+                }
+                KeyCode::Enter => {
+                    self.insert_char_at_cursor('\n');
+                    return None;
+                }
+                _ => {}
+            }
         }
 
         match key.code {
@@ -341,6 +615,22 @@ impl ChatUiState {
                 }
                 None
             }
+            KeyCode::Home => {
+                self.cursor_byte = 0;
+                None
+            }
+            KeyCode::End => {
+                self.cursor_byte = self.input_buffer.len();
+                None
+            }
+            KeyCode::Left => {
+                self.move_cursor_left();
+                None
+            }
+            KeyCode::Right => {
+                self.move_cursor_right();
+                None
+            }
             KeyCode::Up => {
                 self.scroll_up(1);
                 None
@@ -358,38 +648,144 @@ impl ChatUiState {
                 None
             }
             KeyCode::Backspace => {
-                self.input_buffer.pop();
+                self.delete_char_before_cursor();
+                None
+            }
+            KeyCode::Delete => {
+                self.delete_char_at_cursor();
+                None
+            }
+            KeyCode::Enter if key.modifiers.contains(KeyModifiers::SHIFT) => {
+                self.insert_char_at_cursor('\n');
                 None
             }
             KeyCode::Enter => {
                 let text = self.input_buffer.trim().to_string();
                 self.input_buffer.clear();
+                self.cursor_byte = 0;
                 if text.is_empty() {
                     return None;
                 }
-                if text == "/exit" || text == "/quit" {
-                    self.should_quit = true;
-                    return Some(ChatUiAction::Quit);
+                match text.as_str() {
+                    "/exit" | "/quit" => {
+                        self.should_quit = true;
+                        Some(ChatUiAction::Quit)
+                    }
+                    "/pause" => {
+                        self.turn_state = TurnState::Paused;
+                        self.status_notice = "Paused".to_string();
+                        Some(ChatUiAction::PauseTurn)
+                    }
+                    "/resume" => {
+                        self.turn_state = if self.streaming_active {
+                            TurnState::Working
+                        } else {
+                            TurnState::Idle
+                        };
+                        self.status_notice = "Resumed".to_string();
+                        Some(ChatUiAction::ResumeTurn)
+                    }
+                    "/abort" => {
+                        self.turn_state = TurnState::Aborted;
+                        self.streaming_active = false;
+                        self.queued_edit = None;
+                        self.status_notice = "Turn aborted".to_string();
+                        Some(ChatUiAction::AbortTurn)
+                    }
+                    _ if self.streaming_active => {
+                        self.queued_edit = Some(text.clone());
+                        self.status_notice = format!("Queued next turn ({} chars)", text.len());
+                        Some(ChatUiAction::QueueEdit(text))
+                    }
+                    _ => {
+                        self.turn_state = TurnState::Working;
+                        Some(ChatUiAction::SubmitInput(text))
+                    }
                 }
-                Some(ChatUiAction::SubmitInput(text))
             }
             KeyCode::Char(c) => {
-                self.input_buffer.push(c);
+                self.insert_char_at_cursor(c);
                 None
             }
             _ => None,
         }
     }
 
-    pub fn handle_mouse_event(&mut self, mouse: MouseEvent) {
+    pub fn handle_mouse_event_in_area(&mut self, mouse: MouseEvent, area: Rect) {
+        self.last_mouse_pos = Some((mouse.column, mouse.row));
         match mouse.kind {
+            MouseEventKind::Moved => {
+                let row = mouse.row;
+                let hovered = if row < area.y.saturating_add(3) {
+                    "status"
+                } else if row >= area.bottom().saturating_sub(1) {
+                    "hints"
+                } else if row >= area.bottom().saturating_sub(4) {
+                    "composer"
+                } else if self.show_diff_pane
+                    && self.diff_preview.is_some()
+                    && mouse.column >= area.x + (area.width * 62) / 100
+                {
+                    "diff"
+                } else {
+                    "transcript"
+                };
+                self.hovered_area = Some(hovered.to_string());
+            }
             MouseEventKind::ScrollUp => self.scroll_up(3),
             MouseEventKind::ScrollDown => self.scroll_down(3),
             MouseEventKind::Down(MouseButton::Left) if !self.tool_cards.is_empty() => {
                 self.toggle_tool_card(self.tool_cards.len() - 1);
             }
+            MouseEventKind::Down(MouseButton::Right) => {
+                let yanked = self.kill_ring.clone();
+                if !yanked.is_empty() {
+                    self.insert_text_at_cursor(&yanked);
+                    self.status_notice = "Inserted kill-ring at cursor".to_string();
+                }
+            }
+            MouseEventKind::Down(MouseButton::Middle) => {
+                self.show_diff_pane = !self.show_diff_pane;
+            }
             _ => {}
         }
+    }
+
+    pub fn handle_mouse_event(&mut self, mouse: MouseEvent) {
+        self.handle_mouse_event_in_area(mouse, Rect::new(0, 0, 120, 36));
+    }
+
+    /// Project the current chat session into an `r3bl_engine` surface document for `--plain` or snapshot inspection.
+    pub fn to_r3bl_surface(&self) -> crate::tui::R3blSurfaceDocument {
+        let mut doc = crate::tui::R3blSurfaceDocument::new(
+            "toksi chat",
+            format!(
+                "mode={} effort={} byok={}/{} git={} state={}",
+                self.active_mode.as_str(),
+                self.active_effort.as_str(),
+                self.active_byok,
+                self.active_model,
+                self.git_context,
+                self.turn_state.as_str()
+            ),
+        );
+        doc.hovered_region = self.hovered_area.clone();
+        let tail_msgs: Vec<String> = self
+            .messages
+            .iter()
+            .rev()
+            .take(8)
+            .rev()
+            .map(|m| format!("[{} {}] {}: {}", m.timestamp, m.role.label(), m.title, m.content))
+            .collect();
+        doc.push_section("Transcript", tail_msgs);
+        doc.footer = format!(
+            "session={} queued_edit={} status={}",
+            self.session_id,
+            self.queued_edit.is_some(),
+            self.status_notice
+        );
+        doc
     }
 
     pub fn render(&self, frame: &mut Frame) {
@@ -404,18 +800,22 @@ impl ChatUiState {
             ])
             .split(area);
 
+        let hover_label = self.hovered_area.as_deref().unwrap_or("-");
         let status_line = Line::from(vec![
             Span::styled(
                 " toksi-siagent ",
                 Style::default().fg(Color::Black).bg(Color::Cyan).add_modifier(Modifier::BOLD),
             ),
             Span::raw(format!(
-                " mode={} | effort={} | byok={}/{} | conn={} | {}",
+                " mode={} | effort={} | byok={}/{} | git={} | state={} | conn={} | hover={} | {}",
                 self.active_mode.as_str(),
                 self.active_effort.as_str(),
                 self.active_byok,
                 self.active_model,
+                self.git_context,
+                self.turn_state.as_str(),
                 self.connection_mode.as_str(),
+                hover_label,
                 self.status_notice
             )),
         ]);
@@ -434,17 +834,30 @@ impl ChatUiState {
             self.render_transcript(frame, chunks[1]);
         }
 
-        let input_title = if self.streaming_active {
-            "Composer (streaming...)"
+        let input_title = if self.turn_state == TurnState::Paused {
+            "Composer (PAUSED - Ctrl+P or /resume)"
+        } else if self.streaming_active {
+            if self.queued_edit.is_some() {
+                "Composer (working - edit queued)"
+            } else {
+                "Composer (working - type & Enter to queue edit)"
+            }
         } else {
             "Composer (prompt | /slash | toksi <cmd>)"
         };
-        let input = Paragraph::new(format!("toksi> {}", self.input_buffer))
+        let split_at = self.cursor_byte.min(self.input_buffer.len());
+        let split_at = if self.input_buffer.is_char_boundary(split_at) {
+            split_at
+        } else {
+            self.input_buffer.len()
+        };
+        let (before, after) = self.input_buffer.split_at(split_at);
+        let input = Paragraph::new(format!("toksi> {before}|{after}"))
             .block(Block::default().borders(Borders::ALL).title(input_title));
         frame.render_widget(input, chunks[2]);
 
         let hints = Paragraph::new(
-            " F2:CycleMode(22) | F3:DiffPane | Tab:ToggleToolCard | Up/Down/Mouse:Scroll | Ctrl+C:Quit ",
+            " Ctrl+P:Pause/Resume | Ctrl+X:Abort | F2:Mode | F3:Diff | Tab:Card | Shift+Enter:Newline | Mouse:Hover/Scroll | Ctrl+C:Quit ",
         )
         .style(Style::default().fg(Color::DarkGray));
         frame.render_widget(hints, chunks[3]);
@@ -778,6 +1191,16 @@ pub fn run_interactive_chat_tui(engine: &mut AgentRuntimeEngine) -> i32 {
                     is_error,
                 } => {
                     state.streaming_active = false;
+                    if state.turn_state == TurnState::Aborted {
+                        state.push_message(
+                            ChatMessageRole::System,
+                            "aborted",
+                            "Discarded output from aborted turn.".to_string(),
+                        );
+                        state.turn_state = TurnState::Idle;
+                        continue;
+                    }
+                    state.turn_state = TurnState::Idle;
                     state.status_notice = if is_error {
                         "Last turn errored".to_string()
                     } else {
@@ -793,6 +1216,24 @@ pub fn run_interactive_chat_tui(engine: &mut AgentRuntimeEngine) -> i32 {
                         );
                     }
                     state.push_message(role, title, output);
+
+                    if let Some(next_prompt) = state.queued_edit.take() {
+                        state.push_message(ChatMessageRole::User, "user (queued)", next_prompt.clone());
+                        state.streaming_active = true;
+                        state.turn_state = TurnState::Working;
+                        state.status_notice = "Running queued edit...".to_string();
+                        let tx_c = tx.clone();
+                        let ws = engine.workspace_root.clone();
+                        let aid = engine.agent_id.clone();
+                        let gw = engine.gateway_base_url.clone();
+                        let mode = state.active_mode;
+                        let effort = state.active_effort;
+                        std::thread::spawn(move || {
+                            let res =
+                                dispatch_chat_turn_blocking(&ws, &aid, gw, mode, effort, &next_prompt);
+                            let _ = tx_c.send(res);
+                        });
+                    }
                 }
             }
         }
@@ -804,6 +1245,8 @@ pub fn run_interactive_chat_tui(engine: &mut AgentRuntimeEngine) -> i32 {
         if event::poll(Duration::from_millis(50)).unwrap_or(false)
             && let Ok(ev) = event::read()
         {
+            let size = terminal.size().unwrap_or_default();
+            let full_rect = Rect::new(0, 0, size.width, size.height);
             match ev {
                 Event::Key(key) => {
                     if let Some(action) = state.handle_key_event(key) {
@@ -814,6 +1257,21 @@ pub fn run_interactive_chat_tui(engine: &mut AgentRuntimeEngine) -> i32 {
                                 engine.active_effort = state.active_effort;
                             }
                             ChatUiAction::ToggleDiffPane | ChatUiAction::ResolveHitl { .. } => {}
+                            ChatUiAction::PauseTurn | ChatUiAction::ResumeTurn => {}
+                            ChatUiAction::AbortTurn => {
+                                state.push_message(
+                                    ChatMessageRole::System,
+                                    "turn",
+                                    "Turn aborted by user (Ctrl+X).".to_string(),
+                                );
+                            }
+                            ChatUiAction::QueueEdit(queued) => {
+                                state.push_message(
+                                    ChatMessageRole::System,
+                                    "queued",
+                                    format!("Queued edit for after active turn: {queued}"),
+                                );
+                            }
                             ChatUiAction::SubmitInput(text) => {
                                 state.push_message(ChatMessageRole::User, "user", text.clone());
                                 if let Some(rest) = text.strip_prefix("/mode ") {
@@ -827,6 +1285,7 @@ pub fn run_interactive_chat_tui(engine: &mut AgentRuntimeEngine) -> i32 {
                                     engine.active_effort = eff;
                                 }
                                 state.streaming_active = true;
+                                state.turn_state = TurnState::Working;
                                 state.status_notice = "Running...".to_string();
                                 let tx_c = tx.clone();
                                 let ws = engine.workspace_root.clone();
@@ -843,7 +1302,7 @@ pub fn run_interactive_chat_tui(engine: &mut AgentRuntimeEngine) -> i32 {
                         }
                     }
                 }
-                Event::Mouse(m) => state.handle_mouse_event(m),
+                Event::Mouse(m) => state.handle_mouse_event_in_area(m, full_rect),
                 _ => {}
             }
         }
@@ -892,5 +1351,78 @@ mod tests {
         let blocked = execute_in_chat_cli_command(Path::new("."), "toksi exec nmap -sV 127.0.0.1")
             .expect("cli matched");
         assert!(blocked.is_err());
+    }
+
+    #[test]
+    fn test_phase22_1_key_press_gating_line_editor_pause_resume_and_hover() {
+        let mut state = ChatUiState::new("p22-1", PathBuf::from("."));
+
+        // Windows crossterm emits Press + Repeat/Release: only Press inserts chars.
+        let mut release_a = KeyEvent::new(KeyCode::Char('a'), KeyModifiers::NONE);
+        release_a.kind = KeyEventKind::Release;
+        let mut repeat_a = KeyEvent::new(KeyCode::Char('a'), KeyModifiers::NONE);
+        repeat_a.kind = KeyEventKind::Repeat;
+        state.handle_key_event(KeyEvent::new(KeyCode::Char('a'), KeyModifiers::NONE));
+        state.handle_key_event(repeat_a);
+        state.handle_key_event(release_a);
+        assert_eq!(state.input_buffer, "a");
+
+        // Line editor motions, kill-ring, Shift+Enter newline
+        state.handle_key_event(KeyEvent::new(KeyCode::Char('b'), KeyModifiers::NONE));
+        state.handle_key_event(KeyEvent::new(KeyCode::Char(' '), KeyModifiers::NONE));
+        state.handle_key_event(KeyEvent::new(KeyCode::Char('c'), KeyModifiers::NONE));
+        state.handle_key_event(KeyEvent::new(KeyCode::Enter, KeyModifiers::SHIFT));
+        assert_eq!(state.input_buffer, "ab c\n");
+        state.handle_key_event(KeyEvent::new(KeyCode::Left, KeyModifiers::NONE));
+        state.handle_key_event(KeyEvent::new(KeyCode::Char('w'), KeyModifiers::CONTROL));
+        assert_eq!(state.kill_ring, "c");
+        state.handle_key_event(KeyEvent::new(KeyCode::Char('y'), KeyModifiers::CONTROL));
+        assert_eq!(state.input_buffer, "ab c\n");
+
+        // Pause, Resume, Edit-While-Working queue, Abort
+        let submit = state.handle_key_event(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
+        assert_eq!(submit, Some(ChatUiAction::SubmitInput("ab c".to_string())));
+        state.streaming_active = true;
+        assert_eq!(
+            state.handle_key_event(KeyEvent::new(KeyCode::Char('p'), KeyModifiers::CONTROL)),
+            Some(ChatUiAction::PauseTurn)
+        );
+        assert_eq!(state.turn_state, TurnState::Paused);
+        assert_eq!(
+            state.handle_key_event(KeyEvent::new(KeyCode::Char('p'), KeyModifiers::CONTROL)),
+            Some(ChatUiAction::ResumeTurn)
+        );
+        state.insert_text_at_cursor("follow-up edit");
+        assert_eq!(
+            state.handle_key_event(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE)),
+            Some(ChatUiAction::QueueEdit("follow-up edit".to_string()))
+        );
+        assert_eq!(state.queued_edit.as_deref(), Some("follow-up edit"));
+        assert_eq!(
+            state.handle_key_event(KeyEvent::new(KeyCode::Char('x'), KeyModifiers::CONTROL)),
+            Some(ChatUiAction::AbortTurn)
+        );
+
+        // Mouse hover + middle click diff toggle
+        state.handle_mouse_event_in_area(
+            MouseEvent {
+                kind: MouseEventKind::Moved,
+                column: 10,
+                row: 1,
+                modifiers: KeyModifiers::NONE,
+            },
+            Rect::new(0, 0, 100, 30),
+        );
+        assert_eq!(state.hovered_area.as_deref(), Some("status"));
+        state.handle_mouse_event_in_area(
+            MouseEvent {
+                kind: MouseEventKind::Down(MouseButton::Middle),
+                column: 10,
+                row: 10,
+                modifiers: KeyModifiers::NONE,
+            },
+            Rect::new(0, 0, 100, 30),
+        );
+        assert!(state.show_diff_pane);
     }
 }

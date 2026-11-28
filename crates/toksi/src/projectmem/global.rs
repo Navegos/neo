@@ -880,7 +880,7 @@ pub fn build_inherited_instructions(patterns: &[GlobalPattern], gotchas: &[Globa
     }
 
     let mut lines = vec![
-        "## Global Memory — Inherited Knowledge\n".to_string(),
+        "## Global Memory \u{2014} Inherited Knowledge\n".to_string(),
         "The following patterns and gotchas were inherited from your global memory".to_string(),
         "(<repo>/.toksi/projectmem/global/). They represent lessons learned from other projects.\n".to_string(),
     ];

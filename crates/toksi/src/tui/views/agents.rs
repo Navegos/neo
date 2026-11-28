@@ -32,10 +32,10 @@ pub fn render_agents_view(f: &mut Frame, area: Rect, app: &App) {
     let info_text = Line::from(vec![
         Span::styled("Fleet Status: ", Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)),
         Span::styled(format!("{} / 17 Wired ", wired_count), Style::default().fg(Color::Green).add_modifier(Modifier::BOLD)),
-        Span::raw("│ "),
+        Span::raw("\u{2502} "),
         Span::styled(format!("{} Detected ", installed_count), Style::default().fg(Color::Cyan)),
-        Span::raw("│ "),
-        Span::styled("Press [Space] to Wire/Unwire  │  [Enter] to Inspect MCP Config", Style::default().fg(Color::DarkGray)),
+        Span::raw("\u{2502} "),
+        Span::styled("Press [Space] to Wire/Unwire  \u{2502}  [Enter] to Inspect MCP Config", Style::default().fg(Color::DarkGray)),
     ]);
     f.render_widget(Paragraph::new(info_text).block(Block::default().borders(Borders::BOTTOM)), chunks[0]);
 
@@ -59,9 +59,9 @@ pub fn render_agents_view(f: &mut Frame, area: Rect, app: &App) {
             let is_selected = idx == app.agents.selected;
 
             let (wire_badge, wire_style) = match agent.wire_mode.as_str() {
-                "direct-wired" => (" [● direct-wired] ", Style::default().fg(Color::Green).add_modifier(Modifier::BOLD)),
-                "config-wired" => (" [◐ config-wired] ", Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
-                _ => (" [○ unwired] ", Style::default().fg(Color::DarkGray)),
+                "direct-wired" => (" [\u{25CF} direct-wired] ", Style::default().fg(Color::Green).add_modifier(Modifier::BOLD)),
+                "config-wired" => (" [\u{25D0} config-wired] ", Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
+                _ => (" [\u{25CB} unwired] ", Style::default().fg(Color::DarkGray)),
             };
 
             let row_style = if is_selected {
@@ -73,7 +73,7 @@ pub fn render_agents_view(f: &mut Frame, area: Rect, app: &App) {
             let detect_badge = if !agent.in_path {
                 Span::styled("not in PATH", Style::default().fg(Color::DarkGray))
             } else if agent.installed {
-                Span::styled(format!("✓ {}", agent.detect_source), Style::default().fg(Color::Cyan))
+                Span::styled(format!("\u{2713} {}", agent.detect_source), Style::default().fg(Color::Cyan))
             } else {
                 Span::styled("in PATH", Style::default().fg(Color::Gray))
             };

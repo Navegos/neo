@@ -119,7 +119,7 @@ pub fn proxy_instructions(agent_id: &str) -> Vec<String> {
     let port = proxy_port();
     match agent_id {
         "cursor" => vec![
-            format!("Cursor settings → Models → Override OpenAI Base URL: http://127.0.0.1:{}/v1", port),
+            format!("Cursor settings \u{2192} Models \u{2192} Override OpenAI Base URL: http://127.0.0.1:{}/v1", port),
         ],
         _ => Vec::new(),
     }
@@ -145,7 +145,7 @@ pub fn run_proxy_up(opts: InitOptions) -> i32 {
 
     if opts.dry_run {
         L.raw(&format!(
-            "  {} Dry run — would start headroom and configure agents.",
+            "  {} Dry run \u{2014} would start headroom and configure agents.",
             C.cyan(Sym::INFO)
         ));
         L.raw("");
@@ -249,7 +249,7 @@ pub fn run_proxy_down(opts: InitOptions) -> i32 {
 
     if opts.dry_run {
         L.raw(&format!(
-            "  {} Dry run — would restore direct routing and stop headroom.",
+            "  {} Dry run \u{2014} would restore direct routing and stop headroom.",
             C.cyan(Sym::INFO)
         ));
         L.raw("");
@@ -363,7 +363,7 @@ pub fn run_proxy_status(opts: InitOptions) -> i32 {
 pub fn proxy_help_text() -> String {
     let cy = |s: &str| C.cyan(s);
     format!(
-        "{} — headroom HTTP-proxy daemon (cache mode)\n\n\
+        "{} \u{2014} headroom HTTP-proxy daemon (cache mode)\n\n\
         {}\n  {}   Start local Headroom and route agents through it\n\
           {}   Restore Toksi-owned routing and stop Headroom\n\
           {}        Restart local Headroom and re-apply agent routing\n\

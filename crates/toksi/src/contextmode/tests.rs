@@ -85,9 +85,9 @@ mod tests {
         assert_eq!(byte_safe_prefix(text, 5), "hello");
         assert_eq!(byte_safe_prefix(text, 50), text);
 
-        let multi = "こんにちは"; // 3 bytes per char
-        assert_eq!(byte_safe_prefix(multi, 4), "こ");
-        assert_eq!(byte_safe_prefix(multi, 6), "こん");
+        let multi = "\u{3053}\u{3093}\u{306B}\u{3061}\u{306F}"; // 3 bytes per char
+        assert_eq!(byte_safe_prefix(multi, 4), "\u{3053}");
+        assert_eq!(byte_safe_prefix(multi, 6), "\u{3053}\u{3093}");
     }
 
     #[test]
@@ -505,7 +505,7 @@ mod tests {
 
         let res = sandbox.execute(&req).unwrap();
         assert_eq!(res.exit_code, 0);
-        assert!(res.stdout.contains("exit 0 ·"));
+        assert!(res.stdout.contains("exit 0 \u{00B7}"));
         assert!(res.stdout.contains("summary-ok"));
     }
 

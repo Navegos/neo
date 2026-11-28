@@ -1340,7 +1340,7 @@ mod tests {
         let json = "{\"name\": \"toksi\", \"status\": \"ok\", \"count\": 12}";
         assert_eq!(detect_content_type(json), ContentType::Json);
 
-        let cjk = "这是一个测试，测试中文分词与标记化。";
+        let cjk = "\u{8FD9}\u{662F}\u{4E00}\u{4E2A}\u{6D4B}\u{8BD5}\u{FF0C}\u{6D4B}\u{8BD5}\u{4E2D}\u{6587}\u{5206}\u{8BCD}\u{4E0E}\u{6807}\u{8BB0}\u{5316}\u{3002}";
         assert_eq!(detect_content_type(cjk), ContentType::Cjk);
     }
 

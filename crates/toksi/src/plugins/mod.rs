@@ -42,9 +42,25 @@ pub enum PluginCapability {
     WireHook,
     Protocol,
     A2a,
+    TuiView,
+    CockpitPanel,
+    SastAnalyzer,
 }
 
 impl PluginCapability {
+    pub const ALL_MOUNT_SURFACES: [Self; 10] = [
+        Self::AgentFeature,
+        Self::CliCmd,
+        Self::Tool,
+        Self::ChatCmd,
+        Self::WireHook,
+        Self::Protocol,
+        Self::A2a,
+        Self::TuiView,
+        Self::CockpitPanel,
+        Self::SastAnalyzer,
+    ];
+
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::AgentFeature => "agent_feature",
@@ -54,6 +70,9 @@ impl PluginCapability {
             Self::WireHook => "wire_hook",
             Self::Protocol => "protocol",
             Self::A2a => "a2a",
+            Self::TuiView => "tui_view",
+            Self::CockpitPanel => "cockpit_panel",
+            Self::SastAnalyzer => "sast_analyzer",
         }
     }
 }
@@ -411,6 +430,35 @@ impl PluginRegistry {
         }
         dirs.push(PathBuf::from(".toksi/plugins"));
         dirs
+    }
+
+    /// Summarize registered runtime plugins across all 10 unified mount surfaces.
+    pub fn list_mount_surfaces(&self) -> serde_json::Value {
+        let entries = self.entries.read().map(|g| g.values().cloned().collect::<Vec<_>>()).unwrap_or_default();
+        let mut surfaces = serde_json::Map::new();
+        for cap in PluginCapability::ALL_MOUNT_SURFACES {
+            let matching: Vec<serde_json::Value> = entries
+                .iter()
+                .filter(|e| e.manifest.capabilities.contains(&cap))
+                .map(|e| {
+                    serde_json::json!({
+                        "id": e.manifest.id,
+                        "name": e.manifest.name,
+                        "enabled": e.is_enabled,
+                        "loaded": e.is_loaded,
+                    })
+                })
+                .collect();
+            surfaces.insert(cap.as_str().to_string(), serde_json::Value::Array(matching));
+        }
+        serde_json::json!({
+            "mount_surfaces_count": PluginCapability::ALL_MOUNT_SURFACES.len(),
+            "surfaces": surfaces,
+            "registered_analyzers": global_analyzer_plugin_registry().ids().len(),
+            "registered_cli_cmds": global_plugin_cli_bridge().list_commands().len(),
+            "registered_slash_cmds": global_plugin_slash_router().list_entries().len(),
+            "registered_hooks": global_hook_dispatcher().registered_count(),
+        })
     }
 }
 

@@ -308,7 +308,7 @@ pub fn run_ctx_cli(args: &[String]) -> i32 {
 }
 
 fn ctx_help() -> &'static str {
-    "toksi ctx — isolated sandbox execution and SQLite FTS5 knowledge base\n\n\
+    "toksi ctx \u{2014} isolated sandbox execution and SQLite FTS5 knowledge base\n\n\
     Usage:\n\
       toksi ctx execute --cmd <command>                          Execute command in sandbox with RTK filter\n\
       toksi ctx eval <code|cmd> [--lang <lang>] [--file <path>]  Run code or command in sandbox with RTK filter\n\

@@ -1295,7 +1295,7 @@ fn lint_file(file: &ParsedSkillFile, findings: &mut Vec<SkillFinding>) {
             findings.push(make_finding(
                 "skill/unknown-field",
                 format!(
-                    "Unknown frontmatter field \"{}\" — not part of the Agent Skills spec or known extensions.",
+                    "Unknown frontmatter field \"{}\" \u{2014} not part of the Agent Skills spec or known extensions.",
                     key
                 ),
                 find_key_line(&file.frontmatter.raw, key, fm_start),
@@ -1526,7 +1526,7 @@ fn scan_segment(text: &str, base_line: usize, findings: &mut Vec<SkillFinding>) 
                 let (line, column) = loc_in_segment(text, m.start(), base_line);
                 findings.push(make_finding(
                     "sec/data-exfiltration",
-                    "Outbound network call near secret/env values — possible data exfiltration.",
+                    "Outbound network call near secret/env values \u{2014} possible data exfiltration.",
                     line,
                     column,
                     Some(make_evidence(m.as_str())),
@@ -1699,7 +1699,7 @@ pub fn analyze_files(
             let line = parsed[idx].frontmatter.start_line.max(1);
             per_file_findings[idx].push(make_finding(
                 "skill/duplicate-name",
-                format!("Duplicate skill name \"{}\" — also declared in: {}.", name, others),
+                format!("Duplicate skill name \"{}\" \u{2014} also declared in: {}.", name, others),
                 line,
                 1,
                 None,

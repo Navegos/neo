@@ -1,9 +1,9 @@
 ---
 trigger: always_on
-description: Enforce strict pure 7-bit ASCII (0x00-0x7F) on disk across all source, config, schema, query, and internal files while preserving intentional non-ASCII string literals via native ASCII escapes and cleaning mojibake in Markdown docs.
+description: Enforce strict pure 7-bit ASCII (0x00-0x7F) on disk across all source, config, schema, query, and internal files while translating non-English prose (CJK and all languages) to natural American English (en-US), preserving intentional runtime string literals via native ASCII escapes, and repairing mojibake in Markdown docs.
 ---
 
-# Strict Pure 7-Bit ASCII Policy (0x00-0x7F Only)
+# Strict Pure 7-Bit ASCII & Natural English-US (en-US) Policy
 
 ## 1. Scope & Exemptions
 
@@ -31,13 +31,14 @@ description: Enforce strict pure 7-bit ASCII (0x00-0x7F) on disk across all sour
   - Agent Rules, Skills, Hooks, Prompts & Phase Plans: `.agents/**`, `.claude/**`, `.agents/brain/**`, `.cline/**`, `.codex/**`, `.copilot/**`, `.cursor/**`, `.gemini/**`, `.github/**`, `.grok/**`, `.toksi/**`, `agents/**`, `.clinerules`, `.cursorrules`, `.windsurfrules`, `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `GEMINI.md`
 
 ### B. Exempted Paths (Standard UTF-8 Allowed, Mojibake Forbidden)
-- **Public Documentation & General Markdown:** Root and package `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `LICENSE*`, and `docs/public/**` may use standard UTF-8 badges, symbols, or emojis, **except** corrupted Windows-1252 mojibake sequences (such as `\u00E2\u20AC\u201D`, `\u00E2\u2020\u2019`, `\u00E2\u201D\u0153`, `\u00C2\u00B7`), which MUST still be repaired across all Markdown files.
+- **Public Documentation & General Markdown:** Root and package `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `LICENSE*`, and `docs/public/**` may use standard UTF-8 badges, symbols, or emojis, **except** corrupted Windows-1252 / Latin-1 mojibake sequences (such as `\u00E2\u20AC\u201D`, `\u00E2\u2020\u2019`, `\u00E2\u201D\u0153`, `\u00C2\u00B7`), which MUST still be repaired across all Markdown files.
 - **Vendored, Build & Binary Directories:** `.agents/vendor/**`, `vendor/**`, `third_party/**`, `node_modules/**`, `target/**`, `dist/**`, `build/**`, `.git/**`, and binary assets MUST NOT be modified unless explicitly instructed.
 
 ## 2. Core Mandate (Enforced Paths)
 - **7-Bit ASCII Only on Disk:** Every enforced file created, edited, or saved MUST contain **only pure 7-bit ASCII characters (`0x00`-`0x7F`)** with `LF` (`\n`) line endings and zero UTF-8 BOM (`\uFEFF`).
-- **Comments & Docstrings (`//`, `/* */`, `///`, `#`, `--`):** Code comments, docstrings, and internal Markdown docs MUST NEVER contain raw non-ASCII characters OR Unicode escape clutter; always normalize comments and docstrings to plain ASCII text using Section 4.
+- **Comments, Docstrings & Internal Prose (`//`, `/* */`, `///`, `#`, `--`):** Code comments, docstrings, and internal Markdown docs MUST NEVER contain raw non-ASCII characters OR Unicode escape clutter. Translate all non-English human-readable prose into natural American English (`en-US`, Section 4) and normalize symbols/punctuation to plain ASCII text (Section 5).
 - **String Literals in Code, Configs & SQL/DB:** When source code, JSON/TOML configs, HTML/CSS templates, or SQL/database string values intentionally require non-ASCII symbols for UI/page presentation, Markdown output, i18n, or UTF-8/UTF-16 parser tests, **keep the file 100% pure 7-bit ASCII on disk** by encoding the characters with language-native ASCII escapes (Section 3) instead of stripping them or leaving raw UTF-8 bytes.
+- **AST-Aware Edits & Tooling Pipeline:** Prefer AST-aware parsing (`tree-sitter`) when modifying source code so string literals vs. comments/docstrings are handled accurately without corrupting syntax. Use `python-ftfy` / `MojibakeLab` diagnostics for mojibake repair and `aichat` for batch natural `en-US` translation passes.
 - **Markdown-Safe Normalization:** Always preserve ASCII backticks (`` ` ``, `0x60`) untouched so inline code spans and triple-backtick code fences never break. Map middle dots (`\u00B7`) and bullets (`\u2022`) to `-` (never `|` or `*`) so Markdown table columns and inline emphasis never break.
 - **Why:** Prevents Windows-1252 / UTF-8 mojibake corruption across PowerShell, Rust/C++ builds, terminals, and cross-platform editors while preserving exact runtime UTF-8/UTF-16 string values.
 
@@ -70,9 +71,45 @@ Use these **pure 7-bit ASCII escape sequences** inside string literals (never in
 
 ### Rules for Preserving vs. Normalizing String Literals
 1. **Preserve via Escapes (Do NOT Strip):** User-facing UI text, HTML/web page presentation templates, public Markdown generators, i18n localization strings, database seed strings storing user-facing symbols, and unit tests checking exact UTF-8 byte offsets or UTF-16 code units MUST use the native ASCII escapes above.
-2. **Normalize to Plain ASCII (Section 4):** Source code comments (`//`, `/* */`, `///`, `#`, `--`), docstrings, internal developer logs, CLI diagnostic output, and internal Markdown docs MUST be normalized to plain ASCII using Section 4 (never leave raw UTF-8 or `\uXXXX` escapes in comments).
+2. **Normalize to Plain ASCII (Sections 4 & 5):** Source code comments (`//`, `/* */`, `///`, `#`, `--`), docstrings, internal developer logs, CLI diagnostic output, and internal Markdown docs MUST be translated to natural `en-US` and normalized to plain ASCII (never leave raw UTF-8 or `\uXXXX` escapes in comments).
 
-## 4. Mandatory ASCII Substitution Table (Comments, Docs & Internal Text)
+## 4. Natural English-US (en-US) Translation & Localization Protocol
+
+### A. Reusable Translation Prompt (Copy-Paste Ready for `aichat` / Agents)
+
+```text
+Translate all non-English human-readable text in the target file(s)---including CJK (Chinese Simplified/Traditional Hanzi, Japanese Kanji/Hiragana/Katakana, Korean Hangul) and all other non-English languages (Cyrillic, Arabic, Hebrew, Devanagari, Thai, European accented prose, etc.)---into clear, natural, idiomatic American English (en-US).
+
+Follow these strict rules:
+1. Natural en-US Tone & Terminology:
+   - Translate meaning accurately into idiomatic American English (en-US) software engineering terminology and spelling (e.g., "behavior", "color", "initialize", "serialize", "optimize", "canceled").
+   - Avoid literal word-for-word machine translations; restructure awkward phrasing so comments, docs, commit messages, and UI labels read as if originally written by a native US software engineer.
+2. What to Translate:
+   - Source code comments (`//`, `/* */`, `///`, `#`, `--`, `;`), docstrings, and module/package docs.
+   - Internal documentation, architecture specs, research plans, phase plans, TODOs, and error/log messages.
+   - User-facing UI strings, CLI prompts, and help text unless explicitly marked as an i18n locale file or Unicode parser test fixture.
+3. What NOT to Translate (Preserve Verbatim):
+   - Programming identifiers, variable/function/type/module names, file paths, URLs, CLI flags, environment variables, SQL table/column names, and JSON/YAML/TOML keys.
+   - Code syntax, inline backticks (`...`), fenced code blocks, regex patterns, and format placeholders (`{}`, `%s`, `${var}`, `{0}`).
+   - Intentional Unicode/i18n test fixtures (e.g., `test_unicode_input`, UTF-8/UTF-16 offset tests, or dedicated `locales/*.json` translation dictionaries). For intentional test fixtures in enforced source files, convert raw non-ASCII literals into language-native pure 7-bit ASCII escapes (`\u{XXXX}` in Rust; `\uXXXX` / `\U000XXXXX` in Python/TS/JSON/TOML) so the runtime bytes stay identical while the file on disk remains 100% pure 7-bit ASCII (`0x00`-`0x7F`).
+4. Formatting & Pure 7-Bit ASCII Compliance:
+   - Preserve exact indentation, Markdown headings, tables, list hierarchy, and inline/fenced code backticks untouched.
+   - Convert fullwidth CJK punctuation (`\u3001`, `\uFF0C`, `\u3002`, `\uFF1A`, `\uFF1B`, `\uFF08`, `\uFF09`, `\u3010`, `\u3011`, `\u300A`, `\u300B`, `\uFF01`, `\uFF1F`) to standard ASCII punctuation (`, `, `.`, `: `, `; `, `(`, `)`, `<<`, `>>`, `!`, `?`).
+   - Ensure the resulting enforced files contain zero non-ASCII bytes (`0x00`-`0x7F` only), `LF` (`\n`) line endings, and zero UTF-8 BOM (`\uFEFF`).
+```
+
+### B. Translation Examples (CJK & Multilingual -> Natural en-US)
+
+| Original Source (Escaped Unicode) | Language | Natural en-US Output |
+| :--- | :--- | :--- |
+| `**\u7981\u6B62\u8DF3\u8FC7 Phase 2 \u548C Phase 3\uFF01** \u8FD8\u6709\u5176\u4ED6\u53EF\u7591\u9879\uFF1F` | Chinese (Simplified) | `**Do NOT skip Phase 2 and Phase 3!** Are there any other suspicious items?` |
+| `\| \u5934\u6587\u4EF6\u4F4D\u7F6E \| \| \| \u2610 \|` | Chinese (Simplified) | `\| Header file location \| \| \| [ ] \|` |
+| `// \u521D\u59CB\u5316\u51E6\u7406\uFF1A\u30AD\u30E3\u30C3\u30B7\u30E5\u3092\u30AF\u30EA\u30A2\u3059\u308B` | Japanese | `// Initialization: clear the cache` |
+| `# \uBE44\uB3D9\uAE30 \uC791\uC5C5 \uD0C0\uC784\uC544\uC6C3 \uC124\uC815 (\uCD08 \uB2E8\uC704)` | Korean | `# Asynchronous task timeout setting (in seconds)` |
+| `### Phase 3 --- Analyse croisee (c\u0153ur de ce skill)` | French | `### Phase 3 --- Cross-Analysis (Core of This Skill)` |
+| `let unicode = "commit \u65E5\u672C\u8A9E\u30E1\u30C3\u30BB\u30FC\u30B8";` *(in `test_unicode_input`)* | Rust Test Fixture | `let unicode = "commit \u{65E5}\u{672C}\u{8A9E}\u{30E1}\u{30C3}\u{30BB}\u{30FC}\u{30B8}";` |
+
+## 5. Mandatory ASCII Substitution Table (Comments, Docs & Internal Text)
 
 ### A. Directory Trees & Box-Drawing Tables
 
@@ -212,9 +249,15 @@ Use these **pure 7-bit ASCII escape sequences** inside string literals (never in
 | `\u1F44D`, `\u1F44E`, `\u2764`, `\u2665`, `\u1F370` | `0xF0 0x9F 0x91 0x8D ...` | `[+1]`, `<3`, `[CAKE]` | Reactions & celebratory tags |
 | `\u1F600`-`\u1F642`, `\u1F622`-`\u1F641`, `\u1F621`-`\u1F92C`, `\u1F60E`, `\u1F914` | `0xF0 0x9F 0x98 0x80 ...` | `[HAPPY]`, `[SAD]`, `[ANGRY]`, `[COOL]`, `[THINK]` | Sentiment & mood tags |
 
-## 5. Agent Verification Checklist
-1. Before finalizing any file write or patch on an enforced path, verify that **zero bytes above `0x7F`** exist in the output on disk.
-2. When migrating legacy `.txt` or external specifications (such as `RESEARCHPLAN.txt` -> `RESEARCHPLAN.md`), normalize all Unicode and Windows-1252 sequences (including straightened-quote variants) to the ASCII equivalents in Section 4 during conversion.
-3. For string literals in code, TOML/JSON configs, HTML/CSS templates, or SQL/DB seed queries that intentionally render non-ASCII symbols for UI/page presentation, Markdown output, i18n, or UTF-8/UTF-16 parser tests, encode them using the language-native pure-ASCII escapes in Section 3 (never leave raw UTF-8 bytes on disk, and never put escape sequences inside comments or docstrings).
-4. Preserve inline Markdown code backticks (`` ` ``, `0x60`) and triple-backtick code fences untouched.
-5. On exempted Markdown paths (`README.md`, `CHANGELOG.md`, `docs/public/**`), allow clean UTF-8 but repair any broken Windows-1252 mojibake sequences immediately.
+## 6. Verification & Tooling Pipeline (`tree-sitter`, `python-ftfy`, `MojibakeLab`, `aichat`)
+
+1. **Detection Regexes:**
+   - **CJK Only (Chinese Hanzi + Japanese Hiragana/Katakana + Korean Hangul):** `[\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]+`
+   - **CJK + Fullwidth Punctuation:** `[\u3000-\u303F\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]+`
+   - **All Non-ASCII Bytes (Final Gate):** `[^\x00-\x7F]+`
+2. **AST-Safe Code Transformation (`tree-sitter`):** Use `tree-sitter` to distinguish string literals from comments/docstrings before rewriting source files---converting intentional runtime string literals to native ASCII escapes (Section 3) while translating and ASCII-normalizing comments/docstrings (Sections 4 & 5).
+3. **Mojibake Detection & Repair (`MojibakeLab` & `python-ftfy`):** Use `MojibakeLab` to inspect/diagnose double-encoded Windows-1252 / UTF-8 byte sequences and `python-ftfy` (`ftfy.fix_text`) to repair corrupted text in exempted Markdown docs (`README.md`, `CHANGELOG.md`, `docs/public/**`) before applying ASCII normalization on enforced paths.
+4. **Batch en-US Localization (`aichat`):** Use `aichat` with the Section 4A prompt to batch-translate CJK and non-English comments, docstrings, and internal specs into idiomatic American English (`en-US`).
+5. **Pre-Completion Byte Audit:**
+   - Verify **zero bytes above `0x7F`** (`[^\x00-\x7F]+`) exist in any modified enforced file on disk.
+   - Verify `LF` (`\n`) line endings, zero UTF-8 BOM (`\uFEFF`), and untouched inline/fenced Markdown code backticks.

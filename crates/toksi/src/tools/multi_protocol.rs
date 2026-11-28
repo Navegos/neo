@@ -23,7 +23,7 @@ use crate::util::paths::normalize_path;
 
 pub const DEFAULT_PROTOCOL_BUS_PORT: u16 = crate::config::DEFAULT_PROTOCOL_BUS_PORT;
 pub const MAX_A2A_PAYLOAD_BYTES: usize = 1024 * 1024; // 1 MiB cap
-pub const CONSOLIDATED_VAULT_COUNT: usize = 495;
+pub const CONSOLIDATED_VAULT_COUNT: usize = 502;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -1144,12 +1144,56 @@ impl MultiProtocolDispatcher {
                 let res = serde_json::json!({ "redacted": redacted, "secrets_redacted": count });
                 UnifiedResponse::success(req.protocol, req.tool, res, Some(redacted))
             }
-            "status" | "scan" => {
+            "status" => {
                 let res = serde_json::json!({
                     "status": "ok",
                     "workspace": normalize_path(&root.to_string_lossy()),
                     "enforce_tag": true,
-                    "guards": ["path_deny", "command_deny", "secret_redaction"],
+                    "sast_engine": "41-lang-ast+sage+secret+blind",
+                    "guards": ["path_deny", "command_deny", "secret_redaction", "sast_ast"],
+                });
+                let text = serde_json::to_string(&res).ok();
+                UnifiedResponse::success(req.protocol, req.tool, res, text)
+            }
+            "scan" => {
+                let content = req
+                    .payload
+                    .get("content")
+                    .or_else(|| req.payload.get("code"))
+                    .and_then(Value::as_str);
+                let summary = if let Some(code) = content {
+                    let vpath = req
+                        .payload
+                        .get("path")
+                        .and_then(Value::as_str)
+                        .unwrap_or("inline_snippet.rs");
+                    let lang = req
+                        .payload
+                        .get("lang")
+                        .and_then(Value::as_str)
+                        .unwrap_or("");
+                    crate::security::analyzer::scan_inline_source(vpath, lang, code, None)
+                } else {
+                    let target = req
+                        .payload
+                        .get("path")
+                        .and_then(Value::as_str)
+                        .map(|p| {
+                            let cand = Path::new(p);
+                            if cand.is_absolute() { cand.to_path_buf() } else { root.join(cand) }
+                        })
+                        .unwrap_or_else(|| root.to_path_buf());
+                    crate::security::analyzer::scan_path_security(&target, None)
+                };
+                let res = serde_json::json!({
+                    "status": "ok",
+                    "workspace": normalize_path(&root.to_string_lossy()),
+                    "enforce_tag": true,
+                    "sast_engine": "41-lang-ast+sage+secret+blind",
+                    "scanned_files": summary.scanned_files,
+                    "findings_count": summary.findings.len(),
+                    "findings": summary.findings,
+                    "guards": ["path_deny", "command_deny", "secret_redaction", "sast_ast"],
                 });
                 let text = serde_json::to_string(&res).ok();
                 UnifiedResponse::success(req.protocol, req.tool, res, text)

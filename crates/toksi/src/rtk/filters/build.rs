@@ -454,7 +454,7 @@ pub fn filter_npm_like(bin: &str, _cmd: &str, raw: &str, exit_code: i32) -> Stri
         if trimmed.contains("found 0 vulnerabilities") || trimmed.starts_with("Run `npm audit`") {
             continue;
         }
-        if trimmed.contains("⸨") || trimmed.contains("⸩") || (trimmed.contains("...") && trimmed.len() < 12) {
+        if trimmed.contains("\u{2E28}") || trimmed.contains("\u{2E29}") || (trimmed.contains("...") && trimmed.len() < 12) {
             continue;
         }
 
@@ -511,7 +511,7 @@ pub fn filter_pip_uv(bin: &str, _cmd: &str, raw: &str, exit_code: i32) -> String
             || trimmed.starts_with("Downloading ")
             || trimmed.starts_with("Requirement already satisfied")
             || (trimmed.starts_with('[') && trimmed.contains('%') && trimmed.contains("kB/s"))
-            || (trimmed.starts_with('[') && trimmed.contains('━'))
+            || (trimmed.starts_with('[') && trimmed.contains('\u{2501}'))
         {
             continue;
         }
@@ -863,10 +863,10 @@ pub fn filter_next_build(raw: &str, exit_code: i32) -> String {
 
     for line in raw.lines() {
         let trimmed = line.trim();
-        if trimmed.starts_with('○') || trimmed.starts_with("(Static)") {
+        if trimmed.starts_with('\u{25CB}') || trimmed.starts_with("(Static)") {
             routes_static += 1;
             routes_total += 1;
-        } else if trimmed.starts_with('●') || trimmed.starts_with('◐') || trimmed.starts_with('λ') || trimmed.starts_with("(Dynamic)") {
+        } else if trimmed.starts_with('\u{25CF}') || trimmed.starts_with('\u{25D0}') || trimmed.starts_with('\u{03BB}') || trimmed.starts_with("(Dynamic)") {
             routes_dynamic += 1;
             routes_total += 1;
         } else if trimmed.contains("Error:") || trimmed.starts_with("Failed to compile") {
@@ -894,7 +894,7 @@ pub fn filter_prisma(cmd: &str, raw: &str, exit_code: i32) -> String {
 
     for line in raw.lines() {
         // Strip ASCII art and box characters
-        if line.contains('█') || line.contains('▀') || line.contains('▄') || line.contains('┌') || line.contains('└') || line.contains('│') {
+        if line.contains('\u{2588}') || line.contains('\u{2580}') || line.contains('\u{2584}') || line.contains('\u{250C}') || line.contains('\u{2514}') || line.contains('\u{2502}') {
             continue;
         }
         let trimmed = line.trim();
@@ -904,7 +904,7 @@ pub fn filter_prisma(cmd: &str, raw: &str, exit_code: i32) -> String {
         if trimmed.contains("model") && trimmed.contains("generated") {
             models += 1;
         }
-        if trimmed.starts_with("✔") || trimmed.starts_with("Prisma schema loaded") || trimmed.contains("The following migration(s)") || trimmed.contains("Database is now in sync") {
+        if trimmed.starts_with("\u{2714}") || trimmed.starts_with("Prisma schema loaded") || trimmed.contains("The following migration(s)") || trimmed.contains("Database is now in sync") {
             clean_lines.push(trimmed.to_string());
         }
     }
@@ -934,7 +934,7 @@ pub fn filter_ng_build(raw: &str, exit_code: i32) -> String {
         }
         if trimmed.ends_with(".js") || trimmed.ends_with(".css") {
             bundles.push(trimmed.to_string());
-        } else if trimmed.starts_with("Error:") || trimmed.starts_with("✘ [ERROR]") {
+        } else if trimmed.starts_with("Error:") || trimmed.starts_with("\u{2718} [ERROR]") {
             errors.push(trimmed.to_string());
         }
     }
@@ -1016,21 +1016,21 @@ mod tests {
 
     #[test]
     fn test_filter_phpstan() {
-        let raw = "Note: Using configuration /path/phpstan.neon.\n 5/5 [▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓] 100%\n\n [OK] No errors\n";
+        let raw = "Note: Using configuration /path/phpstan.neon.\n 5/5 [\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}\u{2593}] 100%\n\n [OK] No errors\n";
         let out = filter_phpstan(raw, 0);
         assert_eq!(out, "phpstan: [OK] No errors");
     }
 
     #[test]
     fn test_filter_next_build() {
-        let raw = "Route (app)                              Size     First Load JS\n○ /                                      5.2 kB          85 kB\n● /dashboard                             12 kB           92 kB\nλ /api/data                              0 B             80 kB\n";
+        let raw = "Route (app)                              Size     First Load JS\n\u{25CB} /                                      5.2 kB          85 kB\n\u{25CF} /dashboard                             12 kB           92 kB\n\u{03BB} /api/data                              0 B             80 kB\n";
         let out = filter_next_build(raw, 0);
         assert_eq!(out, "next build: 3 routes generated (1 static, 2 dynamic)");
     }
 
     #[test]
     fn test_filter_prisma() {
-        let raw = "Prisma schema loaded from schema.prisma\n✔ Generated Prisma Client to ./node_modules/@prisma/client in 85ms\n";
+        let raw = "Prisma schema loaded from schema.prisma\n\u{2714} Generated Prisma Client to ./node_modules/@prisma/client in 85ms\n";
         let out = filter_prisma("prisma generate", raw, 0);
         assert!(out.contains("prisma: success"));
         assert!(out.contains("Generated Prisma Client"));

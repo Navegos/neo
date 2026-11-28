@@ -110,5 +110,5 @@ pub fn self_heal_path() {
     if !added.is_empty() {
         msg.push("PATH updated for this session");
     }
-    L.debug(&msg.join(" · "));
+    L.debug(&msg.join(" \u{00B7} "));
 }

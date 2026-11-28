@@ -107,34 +107,34 @@ pub fn pick<'a>(uni: &'a str, ascii: &'a str) -> &'a str {
 pub struct Symbols;
 
 impl Symbols {
-    pub fn bullet(&self) -> &str { pick("•", "*") }
-    pub fn arrow(&self) -> &str { pick("›", ">") }
-    pub fn check(&self) -> &str { pick("✔", "v") }
-    pub fn cross(&self) -> &str { pick("✖", "x") }
-    pub fn warn(&self) -> &str { pick("⚠", "!") }
-    pub fn info(&self) -> &str { pick("ℹ", "i") }
-    pub fn selected(&self) -> &str { pick("◉", "(x)") }
-    pub fn unselected(&self) -> &str { pick("◯", "( )") }
-    pub fn disabled(&self) -> &str { pick("·", " - ") }
-    pub fn pointer(&self) -> &str { pick("❯", ">") }
+    pub fn bullet(&self) -> &str { pick("\u{2022}", "*") }
+    pub fn arrow(&self) -> &str { pick("\u{203A}", ">") }
+    pub fn check(&self) -> &str { pick("\u{2714}", "v") }
+    pub fn cross(&self) -> &str { pick("\u{2716}", "x") }
+    pub fn warn(&self) -> &str { pick("\u{26A0}", "!") }
+    pub fn info(&self) -> &str { pick("\u{2139}", "i") }
+    pub fn selected(&self) -> &str { pick("\u{25C9}", "(x)") }
+    pub fn unselected(&self) -> &str { pick("\u{25EF}", "( )") }
+    pub fn disabled(&self) -> &str { pick("\u{00B7}", " - ") }
+    pub fn pointer(&self) -> &str { pick("\u{276F}", ">") }
 }
 
 pub static SYM: Symbols = Symbols;
 
 pub struct Sym;
 impl Sym {
-    pub const CHECK: &'static str = "✔";
-    pub const WARN: &'static str = "⚠";
-    pub const INFO: &'static str = "ℹ";
-    pub const BULLET: &'static str = "•";
-    pub const CROSS: &'static str = "✖";
-    pub const ARROW: &'static str = "›";
-    pub const SELECTED: &'static str = "◉";
-    pub const UNSELECTED: &'static str = "◯";
-    pub const DISABLED: &'static str = "·";
-    pub const POINTER: &'static str = "❯";
+    pub const CHECK: &'static str = "\u{2714}";
+    pub const WARN: &'static str = "\u{26A0}";
+    pub const INFO: &'static str = "\u{2139}";
+    pub const BULLET: &'static str = "\u{2022}";
+    pub const CROSS: &'static str = "\u{2716}";
+    pub const ARROW: &'static str = "\u{203A}";
+    pub const SELECTED: &'static str = "\u{25C9}";
+    pub const UNSELECTED: &'static str = "\u{25EF}";
+    pub const DISABLED: &'static str = "\u{00B7}";
+    pub const POINTER: &'static str = "\u{276F}";
 }
 
 pub fn rule(width: usize) -> String {
-    pick("─", "-").repeat(width)
+    pick("\u{2500}", "-").repeat(width)
 }

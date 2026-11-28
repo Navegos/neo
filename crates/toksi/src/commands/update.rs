@@ -67,7 +67,7 @@ pub fn run_update(opts: InitOptions) -> i32 {
 
     if opts.dry_run {
         L.raw(&format!(
-            "  {} Dry run — probe only, no installs.",
+            "  {} Dry run \u{2014} probe only, no installs.",
             C.cyan(Sym::INFO)
         ));
         L.raw("");

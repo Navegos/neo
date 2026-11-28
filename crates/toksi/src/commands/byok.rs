@@ -28,6 +28,7 @@ pub fn run_byok_cli(args: &[String]) -> i32 {
         "delete" | "rm" => run_byok_delete(&args[1..]),
         "set-url" => run_byok_set_url(&args[1..]),
         "set-model" => run_byok_set_model(&args[1..]),
+        "sync" => run_byok_sync(&args[1..]),
         "help" | "--help" | "-h" => {
             print_byok_usage();
             0
@@ -49,7 +50,8 @@ fn print_byok_usage() {
            update <profile_id> [--label <label>] [--model <model_id>] [--effort <effort>] [--url <base_url>] [--auth-mode <mode>] [--secret-ref <ref>] [--gcp-project <proj>] [--gcp-location <loc>] [--priority <n>] [--weight <n>] [--headroom|--no-headroom] [--enable|--disable]\n  \
            delete <profile_id>\n  \
            set-url <profile_id> <base_url>\n  \
-           set-model <profile_id> <model_id> [--effort <none|low|medium|high|xhigh>]"
+           set-model <profile_id> <model_id> [--effort <none|low|medium|high|xhigh>]\n  \
+           sync [--json]"
     );
 }
 
@@ -425,4 +427,40 @@ fn run_byok_set_model(args: &[String]) -> i32 {
             1
         }
     }
+}
+
+fn run_byok_sync(args: &[String]) -> i32 {
+    let as_json = args.iter().any(|a| a == "--json");
+    let mut cfg = crate::config::load_toksi_toml_config();
+    let mut db = match open_default_db() {
+        Ok(d) => d,
+        Err(e) => {
+            eprintln!("Failed to open Toksi database: {}", e);
+            return 1;
+        }
+    };
+    let report = match crate::config::sync_byok_bidirectional(&mut cfg, &mut db) {
+        Ok(r) => r,
+        Err(e) => {
+            eprintln!("BYOK bidirectional sync failed: {}", e);
+            return 1;
+        }
+    };
+    if report.exported_to_toml > 0
+        && let Err(e) = crate::config::save_toksi_toml_config(&cfg)
+    {
+        eprintln!("Failed saving config.toml after BYOK sync: {}", e);
+        return 1;
+    }
+    if as_json {
+        if let Ok(s) = serde_json::to_string_pretty(&report) {
+            println!("{s}");
+        }
+    } else {
+        println!(
+            "BYOK sync complete: imported_to_db={} exported_to_toml={} preserved_secret_refs={}",
+            report.imported_to_db, report.exported_to_toml, report.preserved_secret_refs
+        );
+    }
+    0
 }

@@ -589,7 +589,7 @@ impl ProviderId {
     }
 }
 
-/// Shared OpenAI/Anthropic/Gemini/Responses token usage extractor (returns `0` when absent — never synthetic).
+/// Shared OpenAI/Anthropic/Gemini/Responses token usage extractor (returns `0` when absent --- never synthetic).
 pub fn parse_openai_usage(resp: &Value) -> (u32, u32) {
     if let Some(usage) = resp.get("usage") {
         let input = usage

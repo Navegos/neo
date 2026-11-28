@@ -92,7 +92,7 @@ pub fn handle_slash_command(input: &str, root: Option<&Path>) -> String {
             };
             let stale = find_stale_events(&events, root, super::staleness::STALE_COMMIT_THRESHOLD, None);
             if stale.is_empty() {
-                return "No stale memories found — all decisions and fixes match current code.".to_string();
+                return "No stale memories found \u{2014} all decisions and fixes match current code.".to_string();
             }
             let mut lines = vec![format!("**Found {} potentially stale memory entry(ies):**", stale.len())];
             for s in stale.iter().take(10) {
@@ -109,7 +109,7 @@ pub fn handle_slash_command(input: &str, root: Option<&Path>) -> String {
                     } else {
                         let mut lines = vec![format!("projectmem precheck: {} warning(s):", warns.len())];
                         for w in warns {
-                            lines.push(format!("  [{}] {} — {}", w.severity.to_uppercase(), w.file, w.title));
+                            lines.push(format!("  [{}] {} \u{2014} {}", w.severity.to_uppercase(), w.file, w.title));
                         }
                         lines.join("\n")
                     }

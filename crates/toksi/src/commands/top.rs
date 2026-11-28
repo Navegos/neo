@@ -21,6 +21,44 @@ use crate::util::colors::*;
 use crate::util::headroom_proxy::proxy_routing_enabled;
 use crate::util::version::toksi_version;
 
+use crate::tui::R3blSurfaceDocument;
+
+pub fn build_top_surface(cwd: &str) -> R3blSurfaceDocument {
+    let hr_active = proxy_running();
+    let daemon_active = is_daemon_running();
+    let routing = proxy_routing_enabled();
+    let mut doc = R3blSurfaceDocument::new(
+        "toksi top",
+        format!(
+            "headroom={} daemon={} routing={}",
+            if hr_active { "ACTIVE" } else { "STOPPED" },
+            if daemon_active { "RUNNING" } else { "IDLE" },
+            if routing { "ENABLED" } else { "DIRECT" }
+        ),
+    );
+    let stats = doctor_tool_stats(cwd, true);
+    if let Some(hr_rows) = stats.get("headroom") {
+        let filtered: Vec<String> = hr_rows
+            .iter()
+            .filter(|r| r.contains("warmth:") || r.contains("lifetime:") || r.contains("today:"))
+            .map(|r| r.trim().to_string())
+            .collect();
+        if !filtered.is_empty() {
+            doc.push_section("Savings & Warmth", filtered);
+        }
+    }
+    let agents: Vec<String> = list_agents()
+        .into_iter()
+        .filter(|a| a.detect().installed)
+        .map(|a| format!("[OK] {}", a.label))
+        .collect();
+    if !agents.is_empty() {
+        doc.push_section("Detected Agents", agents);
+    }
+    doc.footer = "Keys: [q] Quit   [r] Refresh   [u] Proxy Up   [d] Proxy Down".to_string();
+    doc
+}
+
 pub fn run_top(once: bool) -> i32 {
     let is_tty = crossterm::tty::IsTty::is_tty(&stdout());
     if once || !is_tty {
@@ -104,7 +142,7 @@ fn render_frame() {
     } else {
         let names: Vec<String> = installed_agents
             .iter()
-            .map(|a| format!("{} {}", C.green("✔"), a.label))
+            .map(|a| format!("{} {}", C.green("[OK]"), a.label))
             .collect();
         for chunk in names.chunks(3) {
             buf.push_str(&format!("  {}\n", chunk.join("   |   ")));

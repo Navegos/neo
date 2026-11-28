@@ -282,7 +282,7 @@ pub fn probe_hook_command(command: &str) -> Option<String> {
     }
     let exe = &fields[0];
     if is_toksi_managed_hook(&fields) && windows_bash_hostile_path(exe) {
-        return Some(format!("backslash path breaks Git Bash hooks — re-run toksi ({})", short_path(exe)));
+        return Some(format!("backslash path breaks Git Bash hooks \u{2014} re-run toksi ({})", short_path(exe)));
     }
     if resolve_runnable(exe).is_err() {
         return Some(format!("hook binary not found: {}", short_path(exe)));
@@ -485,7 +485,7 @@ pub fn live_cmd_batch_version(comspec: &str, batch: &str) -> Option<String> {
     if let Ok(output) = run_output_with_timeout(&mut cmd, Duration::from_secs(5)) {
         let text = format!("{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
         if text.contains("is not recognized") {
-            return Some(format!("mcp cmd /c path broken — re-run toksi ({})", short_path(batch)));
+            return Some(format!("mcp cmd /c path broken \u{2014} re-run toksi ({})", short_path(batch)));
         }
         if !output.status.success() && is_spawn_fail(&text) {
             return Some(format!("mcp batch not runnable: {}", short_path(batch)));
@@ -602,7 +602,7 @@ pub fn short_path(p: &str) -> String {
     let chars: Vec<char> = p.chars().collect();
     let prefix: String = chars[..28].iter().collect();
     let suffix: String = chars[chars.len() - 28..].iter().collect();
-    format!("{}…{}", prefix, suffix)
+    format!("{}\u{2026}{}", prefix, suffix)
 }
 
 pub fn format_runtime_issues(issues: &[RuntimeIssue]) -> String {
@@ -1076,7 +1076,7 @@ mod tests {
 
         let long = "C:/very/long/nested/path/that/exceeds/the/sixty/four/character/threshold/for/sure.exe";
         let res = short_path(long);
-        assert!(res.contains('…'));
+        assert!(res.contains('\u{2026}'));
         assert_eq!(res.chars().count(), 57);
     }
 

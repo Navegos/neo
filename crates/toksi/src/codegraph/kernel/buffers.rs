@@ -5,14 +5,14 @@
 // created: 2026-10-28
 // lastModified: 2026-10-31
 
-//! Flat buffer contract — the ONE boundary crossing per file.
+//! Flat buffer contract --- the ONE boundary crossing per file.
 //!
 //! The kernel returns five Buffers: meta, nodes, edges, refs, arena. All rows
 //! are fixed-width little-endian; every string is an (offset, len) pair into
 //! the UTF-8 arena. `OFFSET == NONE (0xFFFF_FFFF)` means "field absent".
 //!
 //! THIS FILE AND `src/extraction/kernel/layout.ts` MUST MATCH BYTE FOR BYTE.
-//! Any layout change bumps `KERNEL_ABI_VERSION` — the TS loader refuses a
+//! Any layout change bumps `KERNEL_ABI_VERSION` --- the TS loader refuses a
 //! version it doesn't know and falls back to the wasm path.
 //!
 //! Layout (v1):
@@ -26,13 +26,13 @@
 //!   16  u32  arena byte length
 //!   20  u32  errors-JSON arena offset (NONE = no errors)
 //!   24  u32  errors-JSON byte length
-//!   28  f64  kernel-side wall duration (ms) — introspection only; the TS
+//!   28  f64  kernel-side wall duration (ms) --- introspection only; the TS
 //!            wrapper measures the ExtractionResult.durationMs it reports
 //!
 //! node row (96 bytes):
 //!   0   u8   NodeKind index (NODE_KINDS order)
 //!   1   u8   visibility (0 absent, 1 public, 2 private, 3 protected, 4 internal)
-//!   2   u16  bool flags — bit pairs (present, value):
+//!   2   u16  bool flags --- bit pairs (present, value):
 //!            0/1 isExported, 2/3 isAsync, 4/5 isStatic, 6/7 isAbstract
 //!   4   u32  startLine (1-based)
 //!   8   u32  endLine
@@ -50,8 +50,8 @@
 //!   92  u32  metrics slot (reserved for Arc 3.2 per-node code metrics; 0)
 //!
 //! edge row (44 bytes):
-//!   0   u32  source node row index (NONE → use sourceIdStr)
-//!   4   u32  target node row index (NONE → use targetIdStr)
+//!   0   u32  source node row index (NONE -> use sourceIdStr)
+//!   4   u32  target node row index (NONE -> use targetIdStr)
 //!   8   u8   EdgeKind index (EDGE_KINDS order)
 //!   9   u8   provenance (0 absent, 1 tree-sitter, 2 scip, 3 heuristic)
 //!   10  u16  pad
@@ -62,11 +62,11 @@
 //!   36  str  targetIdStr
 //!
 //! ref row (40 bytes):
-//!   0   u32  fromNode row index (NONE → use fromNodeIdStr)
+//!   0   u32  fromNode row index (NONE -> use fromNodeIdStr)
 //!   4   u8   ReferenceKind (EDGE_KINDS index, or 200 = function_ref)
-//!   5   u8   flags — bit 0: ref carries the extracting file's path (v2; the
+//!   5   u8   flags --- bit 0: ref carries the extracting file's path (v2; the
 //!            ruby/php visitNode hooks set `filePath: ctx.filePath` on their
-//!            mixin/trait `implements` refs — decode re-attaches the decode
+//!            mixin/trait `implements` refs --- decode re-attaches the decode
 //!            call's own filePath, which is byte-identical)
 //!   6   [2]  pad
 //!   8   u32  line (1-based)
@@ -129,7 +129,7 @@ impl SafeRegex {
     }
 }
 
-/// Mirror of NODE_KINDS in src/types.ts — order is the wire contract.
+/// Mirror of NODE_KINDS in src/types.ts --- order is the wire contract.
 pub const NODE_KINDS: [&str; 23] = [
     "file",
     "module",
@@ -156,7 +156,7 @@ pub const NODE_KINDS: [&str; 23] = [
     "union",
 ];
 
-/// Mirror of EDGE_KINDS in src/types.ts — order is the wire contract.
+/// Mirror of EDGE_KINDS in src/types.ts --- order is the wire contract.
 pub const EDGE_KINDS: [&str; 13] = [
     "contains",
     "calls",
@@ -192,7 +192,7 @@ pub type StrRef = (u32, u32);
 pub const NONE_STR: StrRef = (NONE, 0);
 
 /// UTF-8 string arena. Strings are appended verbatim; no dedup (per-file
-/// buffers are transient and small — intern later if profiling says so).
+/// buffers are transient and small --- intern later if profiling says so).
 #[derive(Default)]
 pub struct Arena {
     buf: Vec<u8>,
@@ -205,7 +205,7 @@ impl Arena {
         (off, s.len() as u32)
     }
 
-    /// Not used by the seed emitter yet — R2 (docstring/signature/etc.). Kept
+    /// Not used by the seed emitter yet --- R2 (docstring/signature/etc.). Kept
     /// so the arena API is complete alongside the layout it feeds.
     #[allow(dead_code)]
     pub fn put_opt(&mut self, s: Option<&str>) -> StrRef {
@@ -253,11 +253,11 @@ impl BoolFlags {
 }
 
 pub const FLAG_IS_EXPORTED: u16 = 0;
-#[allow(dead_code)] // R2 surface — part of the v1 wire contract
+#[allow(dead_code)] // R2 surface --- part of the v1 wire contract
 pub const FLAG_IS_ASYNC: u16 = 1;
-#[allow(dead_code)] // R2 surface — part of the v1 wire contract
+#[allow(dead_code)] // R2 surface --- part of the v1 wire contract
 pub const FLAG_IS_STATIC: u16 = 2;
-#[allow(dead_code)] // R2 surface — part of the v1 wire contract
+#[allow(dead_code)] // R2 surface --- part of the v1 wire contract
 pub const FLAG_IS_ABSTRACT: u16 = 3;
 
 pub struct NodeRow {

@@ -13,6 +13,7 @@
 pub mod adr;
 pub mod advisory_client;
 pub mod analyzer;
+pub mod ascii_guard;
 pub mod atr_engine;
 pub mod audit;
 pub mod blind_compiler;
@@ -46,6 +47,7 @@ pub mod yara_mcp;
 pub use adr::*;
 pub use advisory_client::*;
 pub use analyzer::*;
+pub use ascii_guard::*;
 pub use atr_engine::*;
 pub use audit::*;
 pub use blind_compiler::*;

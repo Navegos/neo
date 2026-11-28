@@ -17,7 +17,7 @@ use super::logger::{begin_log_capture, end_log_capture, quiet};
 
 fn spinner_frames() -> &'static [&'static str] {
     if glyphs_enabled() {
-        &["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
+        &["\u{280B}", "\u{2819}", "\u{2839}", "\u{2838}", "\u{283C}", "\u{2834}", "\u{2826}", "\u{2827}", "\u{2807}", "\u{280F}"]
     } else {
         &["|", "/", "-", "\\"]
     }
@@ -43,7 +43,7 @@ struct ProgressInner {
 impl ProgressInner {
     fn indent(&self) -> String {
         if self.tree_style {
-            C.dim(pick("│   ", "|   "))
+            C.dim(pick("\u{2502}   ", "|   "))
         } else {
             "  ".to_string()
         }
@@ -193,7 +193,7 @@ impl Progress {
                     if inner.tty {
                         println!(
                             "{} {}",
-                            C.magenta(&C.bold(pick("●", "*"))),
+                            C.magenta(&C.bold(pick("\u{25CF}", "*"))),
                             C.magenta(&C.bold(&inner.title))
                         );
                     } else if inner.tree_root {
@@ -260,7 +260,7 @@ impl Progress {
             inner.current.clone()
         };
         if !quiet() {
-            println!("  {} {} — {}", C.dim(pick("·", ".")), label, phase);
+            println!("  {} {} \u{2014} {}", C.dim(pick("\u{00B7}", ".")), label, phase);
         }
     }
 
@@ -363,14 +363,14 @@ impl Progress {
 
 fn tree_corner_glyph(root: bool) -> &'static str {
     if root {
-        pick("┌─ ", "+- ")
+        pick("\u{250C}\u{2500} ", "+- ")
     } else {
-        pick("├─ ", "+- ")
+        pick("\u{251C}\u{2500} ", "+- ")
     }
 }
 
 pub fn tree_stem() -> String {
-    C.dim(pick("│   ", "|   "))
+    C.dim(pick("\u{2502}   ", "|   "))
 }
 
 pub fn tree_top(title: &str) {
@@ -398,11 +398,11 @@ pub fn tree_leaf(line: &str) {
 }
 
 pub fn tree_close() {
-    println!("{}", C.dim(pick("│", "|")));
+    println!("{}", C.dim(pick("\u{2502}", "|")));
 }
 
 pub fn tree_footer(rule_width: usize) {
-    println!("{}{}", C.dim(pick("└", "+")), C.gray(&rule(rule_width)));
+    println!("{}{}", C.dim(pick("\u{2514}", "+")), C.gray(&rule(rule_width)));
 }
 
 pub fn visible_len(s: &str) -> usize {
@@ -451,8 +451,8 @@ fn frac_bar(frac: f64) -> String {
     }
     format!(
         "{}{}",
-        C.green(&"█".repeat(filled)),
-        C.gray(&"░".repeat(width - filled))
+        C.green(&"\u{2588}".repeat(filled)),
+        C.gray(&"\u{2591}".repeat(width - filled))
     )
 }
 

@@ -39,7 +39,7 @@ impl AuthMode {
     }
 }
 
-/// Extracts a Bearer token case-insensitively (`Bearer `, `bearer\t`, etc.) per RFC 9110 §11.1.
+/// Extracts a Bearer token case-insensitively (`Bearer `, `bearer\t`, etc.) per RFC 9110 Sec.11.1.
 pub fn extract_bearer_token(trimmed: &str) -> Option<&str> {
     if trimmed.len() >= 7
         && trimmed.get(..6).is_some_and(|s| s.eq_ignore_ascii_case("bearer"))

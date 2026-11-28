@@ -16,7 +16,7 @@ use crate::ipc::WorkerRole;
 use crate::tools::ide_plugin_host::{IdePluginHost, IdePluginKind, IdeTransportKind};
 
 fn ide_bridge_help() -> String {
-    "toksi ide-bridge — External 13-IDE Plugin Host Bridge\n\n\
+    "toksi ide-bridge \u{2014} External 13-IDE Plugin Host Bridge\n\n\
      Usage:\n  \
        toksi ide-bridge --list\n  \
        toksi ide-bridge --ide <id> [--manifest] [--transport stdio|pipe|uds|sse|http]\n\n\

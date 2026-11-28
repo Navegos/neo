@@ -761,6 +761,35 @@ enum PreparedHeadroomRoute {
     },
 }
 
+/// Classify consolidated Copilot traffic routed through central Headroom `:8787`.
+/// Returns `Some((is_cli, rewritten_path))` when matching `/copilot/vscode/*`, `/copilot/cli/*`,
+/// or `X-Toksi-Agent: copilot*`.
+pub fn classify_consolidated_copilot_route(
+    path: &str,
+    headers: &[(String, String)],
+) -> Option<(bool, String)> {
+    if let Some(rest) = path.strip_prefix("/copilot/cli") {
+        let rewritten = if rest.is_empty() { "/chat/completions".to_string() } else { rest.to_string() };
+        return Some((true, rewritten));
+    }
+    if let Some(rest) = path.strip_prefix("/copilot/vscode") {
+        let rewritten = if rest.is_empty() { "/chat/completions".to_string() } else { rest.to_string() };
+        return Some((false, rewritten));
+    }
+    for (k, v) in headers {
+        if k.eq_ignore_ascii_case("x-toksi-agent") {
+            let lower = v.trim().to_ascii_lowercase();
+            if lower == "copilot-cli" {
+                return Some((true, path.to_string()));
+            }
+            if lower == "copilot" || lower == "copilot-vscode" {
+                return Some((false, path.to_string()));
+            }
+        }
+    }
+    None
+}
+
 async fn prepare_headroom_proxy_route(
     req: &mut super::byok_gateway::ParsedHttpRequest,
 ) -> PreparedHeadroomRoute {
@@ -921,6 +950,50 @@ async fn prepare_headroom_proxy_route(
         )
         .await;
         return PreparedHeadroomRoute::Immediate(resp);
+    }
+
+    if override_base_url.is_none()
+        && let Some((is_cli, rewritten_path)) = classify_consolidated_copilot_route(&path, &req.headers)
+    {
+        let ports = crate::config::resolved_ports();
+        let target_port = if is_cli {
+            ports.copilot_cli_proxy
+        } else {
+            ports.copilot_vscode_proxy
+        };
+        let service_name = if is_cli { "copilot-cli" } else { "copilot-vscode" };
+        let rewritten_uri = if query.is_empty() {
+            rewritten_path
+        } else {
+            format!("{rewritten_path}?{query}")
+        };
+        let (status, mut hdrs, resp_body) = super::copilot_daemon::dispatch_copilot_proxy_http_request(
+            target_port,
+            service_name,
+            is_cli,
+            &req.method,
+            &rewritten_uri,
+            &req.headers,
+            &req.body,
+        )
+        .await;
+        hdrs.push(("X-Toksi-Consolidated-Via".to_string(), "headroom-8787".to_string()));
+        return PreparedHeadroomRoute::Immediate((status, hdrs, resp_body));
+    }
+
+    let is_siagent_turn = req.headers.iter().any(|(k, v)| {
+        k.eq_ignore_ascii_case("x-toksi-mode")
+            || k.eq_ignore_ascii_case("x-toksi-repo")
+            || (k.eq_ignore_ascii_case("x-toksi-agent")
+                && v.trim().eq_ignore_ascii_case("toksi-siagent"))
+    });
+    if override_base_url.is_none() && is_siagent_turn {
+        let ports = crate::config::resolved_ports();
+        return PreparedHeadroomRoute::Forward {
+            target_base: format!("http://127.0.0.1:{}", ports.ai_gateway),
+            path,
+            query,
+        };
     }
 
     let (anthropic_url, openai_url) = real_upstream_urls();
@@ -1197,14 +1270,14 @@ fn clear_proxy_state_with_runtime_if_unchanged(
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     if !pid_file.is_empty() && !proxy_file_matches(pid_file, pid_raw) {
         return Err(
-            "proxy ownership record changed during cleanup — refusing to remove replacement record"
+            "proxy ownership record changed during cleanup \u{2014} refusing to remove replacement record"
                 .into(),
         );
     }
     let supervised_path = proxy_supervised_file();
     if !proxy_file_matches(&supervised_path, supervised_raw) {
         return Err(
-            "supervised proxy record changed during cleanup — refusing to remove replacement record"
+            "supervised proxy record changed during cleanup \u{2014} refusing to remove replacement record"
                 .into(),
         );
     }
@@ -1493,12 +1566,12 @@ fn start_proxy_locked() -> Result<(), Box<dyn std::error::Error + Send + Sync>> 
             return Ok(());
         }
         if !owned {
-            return Err("headroom proxy is running without toksi ownership — refusing to replace".into());
+            return Err("headroom proxy is running without toksi ownership \u{2014} refusing to replace".into());
         }
         if !args_match {
-            return Err("headroom proxy is running with stale arguments — refusing to replace".into());
+            return Err("headroom proxy is running with stale arguments \u{2014} refusing to replace".into());
         }
-        L.sub("headroom proxy allowlist updated — restarting proxy");
+        L.sub("headroom proxy allowlist updated \u{2014} restarting proxy");
         stop_headroom_daemon()
             .map_err(|e| -> Box<dyn std::error::Error + Send + Sync> { format!("stopping stale headroom proxy: {}", e).into() })?;
         cleanup_legacy_route_state();
@@ -1506,7 +1579,7 @@ fn start_proxy_locked() -> Result<(), Box<dyn std::error::Error + Send + Sync>> 
 
     let bin = resolve_headroom_bin();
     if bin.is_empty() {
-        return Err("headroom binary not found — install headroom first (run `toksi`)".into());
+        return Err("headroom binary not found \u{2014} install headroom first (run `toksi`)".into());
     }
     if !process_identity_supported() {
         return Err("headroom proxy lifecycle is unsupported on this platform: trustworthy process identity is unavailable".into());
@@ -1595,7 +1668,7 @@ fn start_proxy_locked() -> Result<(), Box<dyn std::error::Error + Send + Sync>> 
         &pid_file,
         Some(&identity),
         format!(
-            "headroom proxy did not become ready within {:?} — see {}",
+            "headroom proxy did not become ready within {:?} \u{2014} see {}",
             PROXY_READY_TIMEOUT, log_file
         )
         .into(),
@@ -1707,7 +1780,7 @@ fn stop_headroom_daemon_with_runtime(
     };
     let Ok(record) = serde_json::from_str::<ProxyOwnership>(&raw) else {
         return Err(format!(
-            "invalid proxy ownership record {} — refusing to stop",
+            "invalid proxy ownership record {} \u{2014} refusing to stop",
             pid_file
         )
         .into());
@@ -1718,7 +1791,7 @@ fn stop_headroom_daemon_with_runtime(
         || record.start_fingerprint.is_empty()
     {
         return Err(format!(
-            "invalid proxy ownership record {} — refusing to stop",
+            "invalid proxy ownership record {} \u{2014} refusing to stop",
             pid_file
         )
         .into());
@@ -1730,11 +1803,11 @@ fn stop_headroom_daemon_with_runtime(
                 if !proxy_file_matches(&pid_file, Some(&raw))
                     || !proxy_file_matches(&proxy_supervised_file(), supervised_raw.as_deref())
                 {
-                    return Err("proxy ownership record changed during stale cleanup — refusing to remove replacement record".into());
+                    return Err("proxy ownership record changed during stale cleanup \u{2014} refusing to remove replacement record".into());
                 }
                 stop_supervised_daemon_with_runtime(false)?;
                 if read_file_safe(&pid_file).as_deref() != Some(raw.as_str()) {
-                    return Err("proxy ownership record changed during stale cleanup — refusing to remove replacement record".into());
+                    return Err("proxy ownership record changed during stale cleanup \u{2014} refusing to remove replacement record".into());
                 }
                 if let Err(err) = std::fs::remove_file(&pid_file)
                     && err.kind() != std::io::ErrorKind::NotFound {
@@ -1750,7 +1823,7 @@ fn stop_headroom_daemon_with_runtime(
                 return Ok(());
             }
             if process_gone(record.pid) {
-                L.sub("headroom proxy already stopped — removing stale ownership record");
+                L.sub("headroom proxy already stopped \u{2014} removing stale ownership record");
                 clear_proxy_state_with_runtime_if_unchanged(
                     &pid_file,
                     Some(&raw),
@@ -1767,7 +1840,7 @@ fn stop_headroom_daemon_with_runtime(
                 return Ok(());
             }
             return Err(format!(
-                "proxy pid {} identity could not be verified — refusing to stop",
+                "proxy pid {} identity could not be verified \u{2014} refusing to stop",
                 record.pid
             )
             .into());
@@ -1778,11 +1851,11 @@ fn stop_headroom_daemon_with_runtime(
                     if !proxy_file_matches(&pid_file, Some(&raw))
                         || !proxy_file_matches(&proxy_supervised_file(), supervised_raw.as_deref())
                     {
-                        return Err("proxy ownership record changed during stale cleanup — refusing to remove replacement record".into());
+                        return Err("proxy ownership record changed during stale cleanup \u{2014} refusing to remove replacement record".into());
                     }
                     stop_supervised_daemon_with_runtime(false)?;
                     if read_file_safe(&pid_file).as_deref() != Some(raw.as_str()) {
-                        return Err("proxy ownership record changed during stale cleanup — refusing to remove replacement record".into());
+                        return Err("proxy ownership record changed during stale cleanup \u{2014} refusing to remove replacement record".into());
                     }
                     if let Err(err) = std::fs::remove_file(&pid_file)
                         && err.kind() != std::io::ErrorKind::NotFound {
@@ -1798,7 +1871,7 @@ fn stop_headroom_daemon_with_runtime(
                     return Ok(());
                 }
                 return Err(format!(
-                    "proxy pid {} identity could not be verified — refusing to stop",
+                    "proxy pid {} identity could not be verified \u{2014} refusing to stop",
                     record.pid
                 )
                 .into());
@@ -1838,14 +1911,14 @@ fn stop_supervised_daemon_with_runtime(
         return Ok(());
     };
     let Ok(state) = serde_json::from_str::<ProxySupervisedState>(&raw) else {
-        return Err("invalid supervised proxy record — refusing to stop".into());
+        return Err("invalid supervised proxy record \u{2014} refusing to stop".into());
     };
     if state.pid == 0
         || state.executable.is_empty()
         || state.args.is_empty()
         || state.start.is_empty()
     {
-        return Err("invalid supervised proxy record — refusing to stop".into());
+        return Err("invalid supervised proxy record \u{2014} refusing to stop".into());
     }
 
     let valid = identify_process(state.pid)
@@ -1864,7 +1937,7 @@ fn stop_supervised_daemon_with_runtime(
             return Ok(());
         }
         return Err(format!(
-            "supervised proxy pid {} identity could not be verified — refusing to stop",
+            "supervised proxy pid {} identity could not be verified \u{2014} refusing to stop",
             state.pid
         )
         .into());
@@ -1989,7 +2062,7 @@ pub fn rollback_proxy_with_identity(
         || !proxy_file_matches(&supervised_path, supervised_raw.as_deref())
     {
         return format!(
-            "{}; proxy ownership record changed during rollback — refusing to remove replacement record",
+            "{}; proxy ownership record changed during rollback \u{2014} refusing to remove replacement record",
             cause
         )
         .into();

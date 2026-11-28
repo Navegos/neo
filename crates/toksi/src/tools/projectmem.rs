@@ -211,7 +211,7 @@ fn truncate_str(s: &str, limit: usize) -> String {
         s.to_string()
     } else {
         let mut out: String = s.chars().take(limit).collect();
-        out.push('…');
+        out.push_str("...");
         out
     }
 }

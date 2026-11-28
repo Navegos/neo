@@ -19,7 +19,7 @@ pub fn build_caveman() -> ToolManifest {
     let mut tool = ToolManifest::new("caveman", "Caveman");
     tool.description = "Compressed agent prompts through primitive English.".into();
     tool.homepage = "in-tree".into();
-    tool.install_hint = "Instruction-only — distributed inside toksi binary.".into();
+    tool.install_hint = "Instruction-only \u{2014} distributed inside toksi binary.".into();
     tool.channel = Channel::Binary;
     tool.not_trackable = true;
     tool.instruction_only = true;

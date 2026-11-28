@@ -43,7 +43,7 @@ RUN_EVALS=1 npx vitest run --config evals/vitest.config.ts my_feature.eval.ts
 
 If a test fails, verify:
 
-- **Tool Trajectory Logs**:序列 of calls in `evals/logs/<test_name>.log`.
+- **Tool Trajectory Logs**:?? of calls in `evals/logs/<test_name>.log`.
 - **Verbose Reasoning**: Capture raw buffer traces by setting
   `GEMINI_DEBUG_LOG_FILE`:
   ```bash

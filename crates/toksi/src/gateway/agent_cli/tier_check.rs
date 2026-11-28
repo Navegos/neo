@@ -79,7 +79,7 @@ pub fn is_gateway_routing_active() -> bool {
     !crate::headroom::byok_gateway::configured_byok_routes().is_empty()
 }
 
-/// Inspect credential shape purely for informational UI badges — never disqualifies a key.
+/// Inspect credential shape purely for informational UI badges --- never disqualifies a key.
 pub fn inspect_provider_tier(_provider_name: &str, key_or_token: &str) -> AccountTier {
     let trimmed = key_or_token.trim();
     if trimmed.is_empty() {

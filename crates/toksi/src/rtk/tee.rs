@@ -233,7 +233,7 @@ pub fn run_tee_cli(args: &[String]) -> i32 {
         "clear" => {
             match clear_recalls() {
                 Ok(count) => {
-                    println!("{} Cleared {} saved raw failure logs.", C.green("✓"), count);
+                    println!("{} Cleared {} saved raw failure logs.", C.green("\u{2713}"), count);
                     0
                 }
                 Err(e) => {

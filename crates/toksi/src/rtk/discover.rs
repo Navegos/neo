@@ -283,7 +283,7 @@ pub fn run_discover(args: &[String]) -> i32 {
                         C.bold("toksi rtk-hook <agent>")
                     );
                 } else {
-                    println!("{} No unintercepted commands detected. RTK is actively filtering!", C.green("✓"));
+                    println!("{} No unintercepted commands detected. RTK is actively filtering!", C.green("\u{2713}"));
                 }
             }
             0

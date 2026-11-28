@@ -58,7 +58,7 @@ pub fn render_headroom_view(f: &mut Frame, area: Rect, app: &App) {
         Line::from(vec![
             Span::styled("Stabilized System Prompts: ", Style::default().fg(Color::Gray)),
             Span::styled("1024 / 2048 / 3072 / 4096 tokens", Style::default().fg(Color::Cyan)),
-            Span::raw(" │ Press 'c' to test align"),
+            Span::raw(" \u{2502} Press 'c' to test align"),
         ]),
     ];
     f.render_widget(Paragraph::new(align_text).wrap(Wrap { trim: false }), align_sub[1]);
@@ -83,7 +83,7 @@ pub fn render_headroom_view(f: &mut Frame, area: Rect, app: &App) {
         ]),
         Line::from(vec![
             Span::styled("Overflow Prevention: ", Style::default().fg(Color::Gray)),
-            Span::styled("PROTECTED — 0 context overflows caught", Style::default().fg(Color::Green)),
+            Span::styled("PROTECTED \u{2014} 0 context overflows caught", Style::default().fg(Color::Green)),
         ]),
     ];
     f.render_widget(Paragraph::new(gov_text).block(gov_block).wrap(Wrap { trim: false }), cache_chunks[1]);
@@ -98,20 +98,20 @@ pub fn render_headroom_view(f: &mut Frame, area: Rect, app: &App) {
         Line::from(vec![
             Span::styled("Primary: ", Style::default().fg(Color::Yellow)),
             Span::styled("Anthropic Direct (Claude 3.7) ", Style::default().fg(Color::White).add_modifier(Modifier::BOLD)),
-            Span::styled("──(429/503 Outage)──▶ ", Style::default().fg(Color::Red)),
+            Span::styled("\u{2500}\u{2500}(429/503 Outage)\u{2500}\u{2500}\u{25B6} ", Style::default().fg(Color::Red)),
             Span::styled("Standby 1: ", Style::default().fg(Color::Yellow)),
             Span::styled("Gemini Flash (BYOK) ", Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
-            Span::styled("──(Fallback)──▶ ", Style::default().fg(Color::DarkGray)),
+            Span::styled("\u{2500}\u{2500}(Fallback)\u{2500}\u{2500}\u{25B6} ", Style::default().fg(Color::DarkGray)),
             Span::styled("Standby 2: ", Style::default().fg(Color::Yellow)),
             Span::styled("OpenAI Direct", Style::default().fg(Color::Green)),
         ]),
         Line::from(vec![
             Span::styled("Rate-Limit War Room: ", Style::default().fg(Color::Gray)),
-            Span::styled(format!("429 Backoffs: {}  │  5xx Reroutes: {}  │  Active Gateway Port: {}", app.headroom.rate_limit_429_count, app.headroom.reroute_count, app.headroom.byok_port), Style::default().fg(Color::White)),
+            Span::styled(format!("429 Backoffs: {}  \u{2502}  5xx Reroutes: {}  \u{2502}  Active Gateway Port: {}", app.headroom.rate_limit_429_count, app.headroom.reroute_count, app.headroom.byok_port), Style::default().fg(Color::White)),
         ]),
         Line::from(vec![
             Span::styled("Status: ", Style::default().fg(Color::Gray)),
-            Span::styled("Seamless failover enabled — zero agent process restarts required on provider downtime", Style::default().fg(Color::Green)),
+            Span::styled("Seamless failover enabled \u{2014} zero agent process restarts required on provider downtime", Style::default().fg(Color::Green)),
         ]),
     ];
     f.render_widget(Paragraph::new(cascade_text).block(cascade_block).wrap(Wrap { trim: false }), chunks[1]);
@@ -167,9 +167,9 @@ pub fn render_headroom_view(f: &mut Frame, area: Rect, app: &App) {
                     Cell::from(Span::styled(&prof.model_id, Style::default().fg(Color::Yellow))),
                     Cell::from(Span::styled(&prof.thinking_effort, Style::default().fg(Color::Magenta).add_modifier(Modifier::BOLD))),
                     Cell::from(if prof.enabled {
-                        Span::styled("● ENABLED", Style::default().fg(Color::Green))
+                        Span::styled("\u{25CF} ENABLED", Style::default().fg(Color::Green))
                     } else {
-                        Span::styled("○ DISABLED", Style::default().fg(Color::DarkGray))
+                        Span::styled("\u{25CB} DISABLED", Style::default().fg(Color::DarkGray))
                     }),
                     Cell::from(Span::styled(format!("p{} / w{}", prof.priority, prof.weight), Style::default().fg(Color::Gray))),
                     Cell::from(Span::styled(quota_summary, Style::default().fg(Color::Green))),
@@ -228,9 +228,9 @@ pub fn render_headroom_view(f: &mut Frame, area: Rect, app: &App) {
                     Cell::from(Span::styled(&route.target_url, Style::default().fg(Color::White))),
                     Cell::from(Span::styled(&route.virtual_prefix, Style::default().fg(Color::Yellow))),
                     Cell::from(if route.healthy {
-                        Span::styled("● OK (200)", Style::default().fg(Color::Green))
+                        Span::styled("\u{25CF} OK (200)", Style::default().fg(Color::Green))
                     } else {
-                        Span::styled("○ UNREACHABLE", Style::default().fg(Color::Red))
+                        Span::styled("\u{25CB} UNREACHABLE", Style::default().fg(Color::Red))
                     }),
                     Cell::from(Span::styled(&route.quota_display, Style::default().fg(Color::Gray))),
                     Cell::from(Span::styled(&route.agents_assigned, Style::default().fg(Color::DarkGray))),

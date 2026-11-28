@@ -5,10 +5,10 @@
 // created: 2026-10-28
 // lastModified: 2026-11-04
 
-//! The extract_* family — continuation of the Walker impl (see mod.rs for the
+//! The extract_* family --- continuation of the Walker impl (see mod.rs for the
 //! porting contract). Each function mirrors its namesake in
 //! src/extraction/tree-sitter.ts; TS-file line references are as of the R2
-//! port. Bug-for-bug fidelity is deliberate — fix the TS side first.
+//! port. Bug-for-bug fidelity is deliberate --- fix the TS side first.
 
 use crate::codegraph::kernel::textutil as util;
 use super::{
@@ -93,7 +93,7 @@ impl<'t> Walker<'t> {
     /// TreeSitterExtractor.visitParameterDefaults.
     fn visit_parameter_defaults(&mut self, func: Node<'t>, body: Option<Node<'t>>) {
         let Some(body) = body else { return };
-        // A class field holds its function: `onPick = (item = first()) => {…}`.
+        // A class field holds its function: `onPick = (item = first()) => {...}`.
         let owner = if matches!(func.kind(), "public_field_definition" | "field_definition") {
             body.parent()
         } else {
@@ -144,9 +144,9 @@ impl<'t> Walker<'t> {
         }
     }
 
-    /// The property a CommonJS export assignment binds a function to —
+    /// The property a CommonJS export assignment binds a function to ---
     /// `exports.NAME = <node>` / `module.exports.NAME = <node>`, or the same
-    /// with the name in quotes, `exports["NAME"] = <node>` — or None for any
+    /// with the name in quotes, `exports["NAME"] = <node>` --- or None for any
     /// other assignment. The node must be the assignment's whole right-hand
     /// side. Mirrors TreeSitterExtractor.commonJsExportName.
     fn common_js_export_name(&self, assignment: Node<'t>, value: Node<'t>) -> Option<String> {
@@ -173,7 +173,7 @@ impl<'t> Walker<'t> {
     }
 
     /// The name a string literal spells when it is a plain identifier: `'svc'`
-    /// or `"getItems"` → the text between the quotes. None for anything else,
+    /// or `"getItems"` -> the text between the quotes. None for anything else,
     /// including a string with an escape or a character no identifier can
     /// hold. Mirrors quotedIdentifier in tree-sitter.ts.
     fn quoted_identifier(&self, node: Node<'t>) -> Option<&'t str> {
@@ -200,7 +200,7 @@ impl<'t> Walker<'t> {
 
     // --- reactComponentHoc / extractReactComponentNode (#841) --------------------
 
-    /// Some(inner) when the initializer is a recognized component wrapper —
+    /// Some(inner) when the initializer is a recognized component wrapper \u{2014}
     /// inner is the inline render function, or None for `styled.x`/`memo(Ref)`.
     /// Outer None = not a component wrapper.
     fn react_component_hoc(&self, value: Node<'t>) -> Option<Option<Node<'t>>> {
@@ -236,7 +236,7 @@ impl<'t> Walker<'t> {
     /// parses as comparisons: `(styled.div < Props) > template`. The leftmost
     /// operand is the `styled` tag against a `<`; the rightmost is the
     /// template_string against a `>` (`>>` when the type argument ends in its
-    /// own `<…>`). Mirrors TreeSitterExtractor.isTypedStyledTemplate.
+    /// own `<\u{2026}>`). Mirrors TreeSitterExtractor.isTypedStyledTemplate.
     fn is_typed_styled_template(&self, value: Node<'t>) -> bool {
         if value.kind() != "binary_expression" {
             return false;
@@ -290,8 +290,8 @@ impl<'t> Walker<'t> {
         self.stack.pop();
     }
 
-    /// A wrapper with no render function of its own (`styled.div\`…\``,
-    /// `styled(Base).attrs(…)<P>\`…\``, `styled(Base)(styles)`, `memo(Base)`),
+    /// A wrapper with no render function of its own (`styled.div\`\u{2026}\``,
+    /// `styled(Base).attrs(\u{2026})<P>\`\u{2026}\``, `styled(Base)(styles)`, `memo(Base)`),
     /// walked with its component on the stack as a constant's initializer is
     /// (#693): the template's interpolations and the `.attrs()` / options /
     /// style-function / comparator arguments are the component's code. The
@@ -303,7 +303,7 @@ impl<'t> Walker<'t> {
         stack_guard!();
         match link.kind() {
             "binary_expression" => {
-                // `(styled(Base) < Props) > \`…\``: the tag is the leftmost
+                // `(styled(Base) < Props) > \`\u{2026}\``: the tag is the leftmost
                 // operand and the template the rightmost; between is the type.
                 let mut tag = Some(link);
                 while let Some(t) = tag.filter(|t| t.kind() == "binary_expression") {
@@ -366,7 +366,7 @@ impl<'t> Walker<'t> {
             }
             "non_null_expression" | "parenthesized_expression" | "instantiation_expression" => {
                 // `styled.div<{ open: boolean }>` error-recovers into a call on
-                // `non_null_expression(instantiation_expression(styled.div, …))`.
+                // `non_null_expression(instantiation_expression(styled.div, \u{2026}))`.
                 if let Some(inner) = link.child_by_field_name("function").or_else(|| link.named_child(0)) {
                     self.walk_component_wrapper(inner);
                 }
@@ -375,8 +375,8 @@ impl<'t> Walker<'t> {
         }
     }
 
-    /// A call reactComponentHoc reads as a component wrapper: `styled…(…)`,
-    /// `memo(…)`, `forwardRef(…)`. Mirrors isComponentWrapperCall.
+    /// A call reactComponentHoc reads as a component wrapper: `styled\u{2026}(\u{2026})`,
+    /// `memo(\u{2026})`, `forwardRef(\u{2026})`. Mirrors isComponentWrapperCall.
     fn is_component_wrapper_call(&self, call: Node<'t>) -> bool {
         let Some(callee) = call.child_by_field_name("function") else { return false };
         let text = self.text(callee);
@@ -384,7 +384,7 @@ impl<'t> Walker<'t> {
     }
 
     /// Function-as-value candidates (#756) among a wrapper call's arguments,
-    /// attributed to the component — never the component the call wraps.
+    /// attributed to the component \u{2014} never the component the call wraps.
     /// Mirrors captureWrapperArgumentRefs.
     fn capture_wrapper_argument_refs(&mut self, args: Node<'t>, base: Option<Node<'t>>) {
         let Some(mode) = super::fnref::dispatch(args.kind()) else { return };
@@ -552,7 +552,7 @@ impl<'t> Walker<'t> {
     pub(super) fn extract_property(&mut self, node: Node<'t>) -> Option<(u32, String)> {
         let docstring = crate::codegraph::kernel::docstring::preceding_docstring(node, self.src);
         let visibility = self.visibility_of(node);
-        let is_static = Some(self.is_static(node).unwrap_or(false)); // `?? false` — always present
+        let is_static = Some(self.is_static(node).unwrap_or(false)); // `?? false` \u{2014} always present
 
         let name_node = node
             .child_by_field_name("name")
@@ -629,7 +629,7 @@ impl<'t> Walker<'t> {
         // `R` (CRLF mode): JS's multiline `^`/`$` treat `\r` as a line end as
         // well as `\n`; `(?m)` alone sees only `\n`, and would miss `export
         // default NAME;\r\n` on every Windows autocrlf checkout.
-        // Inside `{ … }` the name is bounded by a character that can't
+        // Inside `{ \u{2026} }` the name is bounded by a character that can't
         // continue an identifier, not by `\b`, which takes a `$` for a
         // separator. The crate has no look-around, so the bounds consume.
         // ASCII classes, not `\w`: this crate's `\w` is Unicode, JS's is not.
@@ -643,8 +643,8 @@ impl<'t> Walker<'t> {
         }
     }
 
-    /// Returns the initializers it walked under the symbol they declare — a
-    /// constant's or a variable's (#693), a component wrapper's — whose fn-ref
+    /// Returns the initializers it walked under the symbol they declare \u{2014} a
+    /// constant's or a variable's (#693), a component wrapper's \u{2014} whose fn-ref
     /// candidates that walk already took for the symbol (the caller's scan of
     /// the declaration skips them; it would take each again for the file).
     /// Mirrors TreeSitterExtractor.extractVariable.
@@ -653,7 +653,7 @@ impl<'t> Walker<'t> {
         let is_const = self.is_const_decl(node);
         let kind: &'static str = if is_const { "constant" } else { "variable" };
         let docstring = crate::codegraph::kernel::docstring::preceding_docstring(node, self.src);
-        let is_exported = self.is_exported(node); // `?? false` — always present
+        let is_exported = self.is_exported(node); // `?? false` \u{2014} always present
 
         for i in 0..node.named_child_count() {
             let Some(child) = node.named_child(i) else { continue };
@@ -663,7 +663,7 @@ impl<'t> Walker<'t> {
             let Some(name_node) = child.child_by_field_name("name") else { continue };
             let value = child.child_by_field_name("value");
 
-            // Destructured patterns mint no node — except RTK Query generated
+            // Destructured patterns mint no node \u{2014} except RTK Query generated
             // hooks (`export const { useGetXQuery } = api`).
             if matches!(name_node.kind(), "object_pattern" | "array_pattern") {
                 if name_node.kind() == "object_pattern"
@@ -729,7 +729,7 @@ impl<'t> Walker<'t> {
             }
 
             // A named object literal owns its function members, exported or
-            // not (#2300): `const api = { load() {…} }` gives `api::load`. The
+            // not (#2300): `const api = { load() {\u{2026}} }` gives `api::load`. The
             // rest of the literal is walked under the owner (#693). Mirrors
             // the ownedObject branch of TreeSitterExtractor.extractVariable.
             if let (Some(row), Some(obj)) = (var_row, self.owned_object_value(value)) {
@@ -748,7 +748,7 @@ impl<'t> Walker<'t> {
                 .map(|o| self.object_has_inline_functions(o))
                 .unwrap_or(false);
             // "Exported" includes the two-statement form `const useStore =
-            // create(…)` … `export default useStore` (is_exported_later), the
+            // create(\u{2026})` \u{2026} `export default useStore` (is_exported_later), the
             // shape most React Native stores are written in. Mirrors
             // TreeSitterExtractor.isExportedLater.
             let extract_object_methods =
@@ -778,7 +778,7 @@ impl<'t> Walker<'t> {
             }
 
             // Walk the initializer for calls, ATTRIBUTED to the declared symbol
-            // (#693) — except the object/store shapes whose members are
+            // (#693) \u{2014} except the object/store shapes whose members are
             // extracted method-by-method below (walking those too would
             // double-count each member arrow's calls). Before this the walk ran
             // with only the FILE on the stack (`const cfg = load()` recorded the
@@ -819,7 +819,7 @@ impl<'t> Walker<'t> {
         walked
     }
 
-    /// extractRtkHookBindings — `export const { useGetXQuery } = api`.
+    /// extractRtkHookBindings \u{2014} `export const { useGetXQuery } = api`.
     fn extract_rtk_hook_bindings(&mut self, pattern: Node<'t>, is_exported: bool) {
         for i in 0..pattern.named_child_count() {
             let Some(binding) = pattern.named_child(i) else { continue };
@@ -845,7 +845,7 @@ impl<'t> Walker<'t> {
 
     // --- owned object literals (#2300) ------------------------------------------------
 
-    /// ownsObjectLiterals: a generated or minified bundle — named so or not —
+    /// ownsObjectLiterals: a generated or minified bundle \u{2014} named so or not \u{2014}
     /// keeps the old shape. (Every tsjs variant is TS/JS, so only that check
     /// remains; it is computed once per file.)
     fn owns_object_literals(&self) -> bool {
@@ -853,8 +853,8 @@ impl<'t> Walker<'t> {
     }
 
     /// ownedMemberFunction: the function an owned literal's member becomes,
-    /// named by its static key — `load() {…}`, `load: () => {…}`,
-    /// `load: function () {…}`, `load: function* () {…}`. None for every other
+    /// named by its static key \u{2014} `load() {\u{2026}}`, `load: () => {\u{2026}}`,
+    /// `load: function () {\u{2026}}`, `load: function* () {\u{2026}}`. None for every other
     /// member (a computed key, a value, a shorthand, a spread).
     fn owned_member_function(&self, member: Node<'t>) -> Option<(Node<'t>, String)> {
         if member.kind() == "method_definition" {
@@ -892,8 +892,8 @@ impl<'t> Walker<'t> {
         None
     }
 
-    /// Put an owner on the stack — on top of the file alone for one on the
-    /// global object — returning what was set aside for leave_owner.
+    /// Put an owner on the stack \u{2014} on top of the file alone for one on the
+    /// global object \u{2014} returning what was set aside for leave_owner.
     fn enter_owner(&mut self, row: u32, kind: &'static str, name: &str, global: bool) -> Vec<Scope> {
         let rest = if global { self.stack.split_off(1) } else { Vec::new() };
         self.stack.push(Scope { row, kind, name: name.to_string() });
@@ -933,7 +933,7 @@ impl<'t> Walker<'t> {
         }
     }
 
-    /// extractLocalObjectOwner: `const api = { load() {…} }` in a function body
+    /// extractLocalObjectOwner: `const api = { load() {\u{2026}} }` in a function body
     /// or an IIFE gets the node a module-scope declaration would, with its
     /// members under it. False when the declarator holds no owned literal.
     pub(super) fn extract_local_object_owner(&mut self, declarator: Node<'t>) -> bool {
@@ -961,8 +961,8 @@ impl<'t> Walker<'t> {
         true
     }
 
-    /// extractAssignedObjectOwner: `window.App = {…}` / `App.utils = {…}` /
-    /// `dw_page = {…}`. A plain identifier target is qualified like a
+    /// extractAssignedObjectOwner: `window.App = {\u{2026}}` / `App.utils = {\u{2026}}` /
+    /// `dw_page = {\u{2026}}`. A plain identifier target is qualified like a
     /// declaration. A path's owner is named by its last link and qualified by
     /// the path as written, and so are its members (`window.App::init`); a
     /// path on the global object is global wherever it is written, so it is
@@ -970,7 +970,7 @@ impl<'t> Walker<'t> {
     pub(super) fn extract_assigned_object_owner(&mut self, node: Node<'t>, module_level: bool) -> bool {
         let Some(obj) = self.owned_object_value(node.child_by_field_name("right")) else { return false };
         let Some(path) = self.object_owner_path(node.child_by_field_name("left")) else { return false };
-        // A plain name assigned at module level is a global (`dw_page = {…}`);
+        // A plain name assigned at module level is a global (`dw_page = {\u{2026}}`);
         // in a function it is a local being reassigned.
         if path.len() == 1 && !module_level {
             return false;
@@ -1000,8 +1000,8 @@ impl<'t> Walker<'t> {
     }
 
     /// objectOwnerPath: an assignment target's links written as plain names
-    /// (`dw_page` → [dw_page], `App.utils.dom` → [App, utils, dom]), or None
-    /// for anything else — `this.x`, `a[k]`, a call, CommonJS's
+    /// (`dw_page` \u{2192} [dw_page], `App.utils.dom` \u{2192} [App, utils, dom]), or None
+    /// for anything else \u{2014} `this.x`, `a[k]`, a call, CommonJS's
     /// `module.exports` / `exports.x`, or a prototype.
     fn object_owner_path(&self, left: Option<Node<'t>>) -> Option<Vec<String>> {
         let mut path: Vec<String> = Vec::new();
@@ -1039,7 +1039,7 @@ impl<'t> Walker<'t> {
                         let name = util::object_key_name(self.text(k));
                         self.extract_function(v, Some(name));
                     } else if v.kind() == "call_expression" {
-                        // `key: Effect.fn("…")(function* () {…})` — see
+                        // `key: Effect.fn("...")(function* () {\u{2026}})` \u{2014} see
                         // curried_wrapper_bound_name.
                         let fun = v
                             .child_by_field_name("arguments")
@@ -1384,7 +1384,7 @@ impl<'t> Walker<'t> {
 
     // --- extractTypeAlias + members (#359, #634) -------------------------------------
 
-    /// Returns skipChildren (always false on the TS path — the alias value is
+    /// Returns skipChildren (always false on the TS path \u{2014} the alias value is
     /// still traversed by the dispatcher).
     pub(super) fn extract_type_alias(&mut self, node: Node<'t>) -> bool {
         let name = self.extract_name(node);
@@ -1530,7 +1530,7 @@ impl<'t> Walker<'t> {
     pub(super) fn extract_import(&mut self, node: Node<'t>) {
         let import_text = self.text(node).trim().to_string();
         // typescriptExtractor.extractImport: the `source` field, quotes stripped
-        // globally. A missing/empty module means the hook declined — no node.
+        // globally. A missing/empty module means the hook declined \u{2014} no node.
         let Some(source_field) = node.child_by_field_name("source") else { return };
         let module_name: String = self
             .text(source_field)
@@ -1691,25 +1691,25 @@ impl<'t> Walker<'t> {
                         let Some(chain) = Self::plain_member_name(&chain) else { return };
                         callee_name = chain;
                     } else if let Some(field) = receiver.and_then(|r| self.this_field_of(r)) {
-                        // `this.<field>.<method>()` — keep the field so the
+                        // `this.<field>.<method>()` --- keep the field so the
                         // resolver can read its declared type (#1496). Mirrors
                         // TreeSitterExtractor.extractCall.
                         callee_name = format!("this.{field}.{method_name}");
                     } else if let Some(element) = receiver.and_then(|r| self.this_subscript_of(r)) {
-                        // `this.<field>[k].<method>()` — an element of the
+                        // `this.<field>[k].<method>()` --- an element of the
                         // field, typed by the resolver from the field's
                         // declaration; `this['svc']` is the field itself.
                         // Mirrors TreeSitterExtractor.extractCall.
                         callee_name = format!("{element}.{method_name}");
                     } else if let Some(r) = receiver.filter(|r| r.kind() == "call_expression") {
-                        // Call receiver — `make().run()` (#1683): keep the inner
+                        // Call receiver --- `make().run()` (#1683): keep the inner
                         // callee as `<inner>().<method>`, or emit nothing when it
                         // is not a plain name / member chain. Mirrors
                         // TreeSitterExtractor.extractCall.
                         let Some(inner) = self.plain_inner_callee(r) else { return };
                         callee_name = format!("{inner}().{method_name}");
                     } else if let Some(r) = receiver.filter(|r| r.kind() == "new_expression") {
-                        // Constructor receiver — `new Runner().run()`: keep the
+                        // Constructor receiver --- `new Runner().run()`: keep the
                         // class as `new <Class>().<method>` so the resolver
                         // resolves the method on it or nowhere; emit nothing for
                         // a constructor that is not a plain name / member chain.
@@ -1752,7 +1752,7 @@ impl<'t> Walker<'t> {
             }
         }
 
-        // Parenthesized-callee normalization (`(fn)()` → fn).
+        // Parenthesized-callee normalization (`(fn)()` -> fn).
         if !callee_name.is_empty() {
             if let Some(c) = util::paren_conversion().captures(&callee_name) {
                 callee_name = c[1].to_string();
@@ -1767,7 +1767,7 @@ impl<'t> Walker<'t> {
     /// The name a non-member callee writes, past `(fn)`, `fn!`, `(fn as F)`,
     /// `await` and a tag's type arguments (`css<Props>`), or None for one that
     /// names nothing: a call, a function, a subscript, `(0, fn)`. A dotted
-    /// chain keeps its text, `(a.b)()` → `a.b`. The node is where the name
+    /// chain keeps its text, `(a.b)()` -> `a.b`. The node is where the name
     /// starts, which is where the reference sits. Mirrors tsJsCalleeName.
     fn callee_name_of(&self, func: Node<'t>) -> Option<(String, Node<'t>)> {
         let mut cur = peel_receiver(func);
@@ -1787,7 +1787,7 @@ impl<'t> Walker<'t> {
 
     // --- extractInstantiation -----------------------------------------------------------
 
-    /// `this.<field>` as a member_expression receiver → Some(field) (#1496, #1987).
+    /// `this.<field>` as a member_expression receiver -> Some(field) (#1496, #1987).
     fn this_field_of(&self, receiver: Node<'t>) -> Option<String> {
         if receiver.kind() != "member_expression" {
             return None;
@@ -1804,7 +1804,7 @@ impl<'t> Walker<'t> {
     }
 
     /// A receiver subscripting the enclosing class's object: `this.<field>[k]`
-    /// → `this.<field>[]`, `this['svc']` → `this.svc`; None for any other
+    /// -> `this.<field>[]`, `this['svc']` -> `this.svc`; None for any other
     /// subscript. Mirrors tsThisSubscriptReceiver.
     fn this_subscript_of(&self, receiver: Node<'t>) -> Option<String> {
         if receiver.kind() != "subscript_expression" {
@@ -1876,13 +1876,13 @@ impl<'t> Walker<'t> {
         let Some(ctor) = ctor else { return };
 
         let mut class_name = self.text(ctor).to_string();
-        // `new Map<K, V>()` → Map.
+        // `new Map<K, V>()` -> Map.
         if let Some(lt) = class_name.find('<') {
             if lt > 0 {
                 class_name.truncate(lt);
             }
         }
-        // `new ns.Foo()` → Foo.
+        // `new ns.Foo()` -> Foo.
         let last_dot = class_name
             .rfind('.')
             .map(|i| i as isize)
@@ -1890,7 +1890,7 @@ impl<'t> Walker<'t> {
             .max(class_name.rfind("::").map(|i| i as isize).unwrap_or(-1));
         if last_dot >= 0 {
             class_name = class_name[(last_dot as usize + 1)..].to_string();
-            // TS: .replace(/^[:.]/, '') — one leading colon-or-dot.
+            // TS: .replace(/^[:.]/, '') --- one leading colon-or-dot.
             if class_name.starts_with(':') || class_name.starts_with('.') {
                 class_name.remove(0);
             }
@@ -2018,7 +2018,7 @@ impl<'t> Walker<'t> {
                         }
                     }
                 }
-                // TS `interface Repo<T> extends Base, ns.Shape, Store<T>` — each
+                // TS `interface Repo<T> extends Base, ns.Shape, Store<T>` --- each
                 // supertype is a `type` of the clause; a `generic_type` is named
                 // by its `name` field (`Store`, never `Store<T>`).
                 "extends_type_clause" => {
@@ -2034,13 +2034,13 @@ impl<'t> Walker<'t> {
                         self.push_ref(class_row, &name, extends_kind, target);
                     }
                 }
-                // JS `class Foo extends Bar` — class_heritage holds a bare
+                // JS `class Foo extends Bar` --- class_heritage holds a bare
                 // identifier without an extends_clause wrapper.
                 "identifier" | "type_identifier" if node.kind() == "class_heritage" => {
                     let name = self.text(child).to_string();
                     self.push_ref(class_row, &name, extends_kind, child);
                 }
-                // TS class_heritage wraps extends/implements — recurse.
+                // TS class_heritage wraps extends/implements --- recurse.
                 "field_declaration_list" | "class_heritage" => {
                     self.extract_inheritance(child, class_row);
                 }
@@ -2049,7 +2049,7 @@ impl<'t> Walker<'t> {
         }
     }
 
-    /// supertypeName — a parameterized supertype (`generic_type`) by the name
+    /// supertypeName --- a parameterized supertype (`generic_type`) by the name
     /// before its type arguments: `Store` for `implements Store<string>`.
     fn supertype_name(&self, node: Node<'t>) -> String {
         if node.kind() == "generic_type" {
@@ -2063,7 +2063,7 @@ impl<'t> Walker<'t> {
         self.text(node).to_string()
     }
 
-    // --- type annotations (#381 — TS family only) ----------------------------------------------
+    // --- type annotations (#381 --- TS family only) ----------------------------------------------
 
     pub(super) fn extract_type_annotations(&mut self, node: Node<'t>, from_row: u32) {
         if !self.variant.is_ts() {

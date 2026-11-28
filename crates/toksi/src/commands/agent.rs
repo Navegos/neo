@@ -48,7 +48,7 @@ pub fn run_agent_cli(args: &[String]) -> i32 {
 }
 
 fn print_agent_help() {
-    println!("{}", C.bold(&C.cyan("toksi agent — Agent Configuration & Lifecycle Management")));
+    println!("{}", C.bold(&C.cyan("toksi agent \u{2014} Agent Configuration & Lifecycle Management")));
     println!("Manage vendor and open agent directory protocols and harnesses.\n");
     println!("{}", C.bold("Usage:"));
     println!("  toksi agent <command> [agent] [flags]\n");
@@ -112,7 +112,7 @@ fn handle_install(args: &[String]) -> i32 {
     let components = match parse_components_flag(args) {
         Ok(c) => c,
         Err(e) => {
-            eprintln!("{} Invalid --components value: {}", C.red("✗"), e);
+            eprintln!("{} Invalid --components value: {}", C.red("\u{2717}"), e);
             return 1;
         }
     };
@@ -121,7 +121,7 @@ fn handle_install(args: &[String]) -> i32 {
         Ok(res) => {
             println!(
                 "{} Successfully installed configuration for {}: {}",
-                C.green("✓"),
+                C.green("\u{2713}"),
                 C.cyan(&res.agent),
                 res.target_path
             );
@@ -131,7 +131,7 @@ fn handle_install(args: &[String]) -> i32 {
             0
         }
         Err(e) => {
-            eprintln!("{} Installation failed for {}: {}", C.red("✗"), agent_id, e);
+            eprintln!("{} Installation failed for {}: {}", C.red("\u{2717}"), agent_id, e);
             1
         }
     }
@@ -162,11 +162,11 @@ fn handle_health(args: &[String]) -> i32 {
     println!("{}", C.bold("Agent Configuration Health Audit:"));
     for rep in reports {
         let status_mark = if rep.installed && rep.mcp_configured {
-            C.green("✓ OK")
+            C.green("\u{2713} OK")
         } else if rep.installed {
             C.yellow("! WARN")
         } else {
-            C.gray("○ NOT INSTALLED")
+            C.gray("\u{25CB} NOT INSTALLED")
         };
 
         println!(
@@ -179,7 +179,7 @@ fn handle_health(args: &[String]) -> i32 {
 
         if !rep.issues.is_empty() {
             for issue in rep.issues {
-                println!("      {}", C.yellow(&format!("↳ {}", issue)));
+                println!("      {}", C.yellow(&format!("\u{21B3} {}", issue)));
             }
         }
     }
@@ -212,7 +212,7 @@ fn handle_mismatch(args: &[String]) -> i32 {
     println!("{}", C.bold("Agent Configuration Mismatch Analysis:"));
     for rep in reports {
         let has_mismatch = !rep.missing_hooks.is_empty() || rep.outdated_rules;
-        let mark = if has_mismatch { C.yellow("!") } else { C.green("✓") };
+        let mark = if has_mismatch { C.yellow("!") } else { C.green("\u{2713}") };
         println!(
             "  [{}] {:<14} User: {} | Workspace: {}",
             mark,
@@ -241,12 +241,12 @@ fn handle_upgrade(args: &[String]) -> i32 {
     for agent_id in target_agents {
         match AgentManager::upgrade(&agent_id) {
             Ok(res) => {
-                println!("{} Upgraded {}: {}", C.green("✓"), C.cyan(&agent_id), res.target_path);
+                println!("{} Upgraded {}: {}", C.green("\u{2713}"), C.cyan(&agent_id), res.target_path);
                 for d in res.details {
                     println!("  - {}", d);
                 }
             }
-            Err(e) => eprintln!("{} Upgrade failed for {}: {}", C.red("✗"), agent_id, e),
+            Err(e) => eprintln!("{} Upgrade failed for {}: {}", C.red("\u{2717}"), agent_id, e),
         }
     }
     0
@@ -268,12 +268,12 @@ fn handle_fix(args: &[String]) -> i32 {
     for agent_id in target_agents {
         match AgentManager::fix_with_workspace(&agent_id, ws_root.as_deref()) {
             Ok(res) => {
-                println!("{} Repaired {}: {}", C.green("✓"), C.cyan(&agent_id), normalize_path(&res.target_path));
+                println!("{} Repaired {}: {}", C.green("\u{2713}"), C.cyan(&agent_id), normalize_path(&res.target_path));
                 for d in res.details {
                     println!("  - {}", d);
                 }
             }
-            Err(e) => eprintln!("{} Repair failed for {}: {}", C.red("✗"), agent_id, e),
+            Err(e) => eprintln!("{} Repair failed for {}: {}", C.red("\u{2717}"), agent_id, e),
         }
     }
     0
@@ -287,14 +287,14 @@ fn handle_restore(args: &[String]) -> i32 {
     let agent_id = &args[0];
     match AgentManager::restore(agent_id) {
         Ok(res) => {
-            println!("{} Restored {}: {}", C.green("✓"), C.cyan(agent_id), res.target_path);
+            println!("{} Restored {}: {}", C.green("\u{2713}"), C.cyan(agent_id), res.target_path);
             for d in res.details {
                 println!("  - {}", d);
             }
             0
         }
         Err(e) => {
-            eprintln!("{} Restore failed for {}: {}", C.red("✗"), agent_id, e);
+            eprintln!("{} Restore failed for {}: {}", C.red("\u{2717}"), agent_id, e);
             1
         }
     }
@@ -309,14 +309,14 @@ fn handle_remove(args: &[String]) -> i32 {
     let workspace = args.iter().any(|a| a == "--workspace" || a == "-w");
     match AgentManager::remove(agent_id, workspace) {
         Ok(res) => {
-            println!("{} Removed {}: {}", C.green("✓"), C.cyan(agent_id), res.target_path);
+            println!("{} Removed {}: {}", C.green("\u{2713}"), C.cyan(agent_id), res.target_path);
             for d in res.details {
                 println!("  - {}", d);
             }
             0
         }
         Err(e) => {
-            eprintln!("{} Remove failed for {}: {}", C.red("✗"), agent_id, e);
+            eprintln!("{} Remove failed for {}: {}", C.red("\u{2717}"), agent_id, e);
             1
         }
     }
@@ -334,7 +334,7 @@ fn handle_edit(args: &[String]) -> i32 {
             0
         }
         Err(e) => {
-            eprintln!("{} Failed to locate config for {}: {}", C.red("✗"), agent_id, e);
+            eprintln!("{} Failed to locate config for {}: {}", C.red("\u{2717}"), agent_id, e);
             1
         }
     }

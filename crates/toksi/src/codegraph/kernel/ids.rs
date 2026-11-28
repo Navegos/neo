@@ -5,7 +5,7 @@
 // created: 2026-10-28
 // lastModified: 2026-10-31
 
-//! Node-ID generation — MUST produce byte-identical output to
+//! Node-ID generation --- MUST produce byte-identical output to
 //! `generateNodeId` in `src/extraction/tree-sitter-helpers.ts`:
 //!
 //!   `${kind}:${sha256(`${filePath}:${kind}:${name}:${line}`).hex[0..32]}`
@@ -17,7 +17,7 @@
 //!   `file:${filePath}`
 //!
 //! Node identity is how the wasm path and the kernel path agree on the same
-//! graph — a drift here breaks every edge. Pinned by the node-id parity test
+//! graph --- a drift here breaks every edge. Pinned by the node-id parity test
 //! in `__tests__/kernel-scaffold.test.ts`.
 
 use sha2::{Digest, Sha256};

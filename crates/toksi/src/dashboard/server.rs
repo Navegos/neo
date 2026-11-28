@@ -509,6 +509,7 @@ fn route_request(req: &HttpRequest) -> HttpResponse {
             Ok(val) => HttpResponse::ok_json(val),
             Err(e) => HttpResponse::bad_request(&e),
         },
+        ("GET", "/api/plugins/mounts") => HttpResponse::ok_json(handle_plugins_mounts()),
         ("GET", "/api/plugins") => HttpResponse::ok_json(handle_plugins_get()),
         ("POST", "/api/plugins/toggle") => match handle_plugin_toggle(&req.body) {
             Ok(val) => HttpResponse::ok_json(val),

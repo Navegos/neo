@@ -70,6 +70,7 @@ pub fn run_skills_cli(args: &[String]) -> i32 {
 
     match sub {
         "audit-neo" => run_audit_neo_command(args.get(1..).unwrap_or(&[])),
+        "refactor-router" => crate::commands::refactor_router::run_refactor_router_cli(args.get(1..).unwrap_or(&[])),
         "eval" => {
             let dir = if arg1.is_empty() {
                 repo_cfg.skills_dir.clone()

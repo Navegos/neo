@@ -73,13 +73,17 @@ fn generate_prime_context(cwd: &str) -> (String, serde_json::Value) {
     sections.push("# Context Primer (Toksi)".to_string());
     sections.push(format!("Generated for workspace: `{}`", cwd));
 
-    // Git branch / repo context
-    let git_branch = run_cmd("git", &["rev-parse", "--abbrev-ref", "HEAD"], &[]);
-    let branch_str = if git_branch.code == 0 {
-        git_branch.stdout.trim().to_string()
-    } else {
-        "unknown".to_string()
-    };
+    // Git branch / repo context (pure-Rust HEAD lookup first to avoid fsmonitor IPC stalls)
+    let branch_str = crate::tools::git_engineer::inspect_repo(Path::new(cwd))
+        .and_then(|snap| snap.branch)
+        .unwrap_or_else(|| {
+            let git_branch = run_cmd("git", &["rev-parse", "--abbrev-ref", "HEAD"], &[]);
+            if git_branch.code == 0 {
+                git_branch.stdout.trim().to_string()
+            } else {
+                "unknown".to_string()
+            }
+        });
     sections.push(format!("- **Git Branch**: `{}`", branch_str));
 
     // Headroom & Proxy status

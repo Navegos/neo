@@ -289,7 +289,7 @@ pub fn is_cli_configured(
 
 /// Smart background launcher respecting Configured-Only Activation, safe `PATH` validation,
 /// OS Keyring (`gemini:antigravity` alias normalized), and SQLite `byok_profiles`.
-/// Never panics or fails on missing/unconfigured binaries — skips cleanly with structured logs.
+/// Never panics or fails on missing/unconfigured binaries --- skips cleanly with structured logs.
 pub fn smart_launch_configured_cli(
     cli: LocalAgentCli,
     port: u16,

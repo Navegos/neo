@@ -36,7 +36,7 @@ pub const STRUCTURE_FILE: &str = "structure.json";
 pub const INSTRUCTIONS_VERSION: u32 = 2;
 pub const TITLE_CHARS: usize = 140;
 pub const RECORD_CHARS: usize = 300;
-pub const GLOBAL_MEMORY_HEADING: &str = "## Global Memory — Inherited Knowledge";
+pub const GLOBAL_MEMORY_HEADING: &str = "## Global Memory \u{2014} Inherited Knowledge";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LastFailureTrace {
@@ -457,7 +457,7 @@ pub fn initial_summary(root: &Path, purpose: Option<&str>) -> String {
     let purpose_text = purpose.unwrap_or(default_purpose);
     format!(
         "# projectmem - {project_name}\n\n\
-        _Last updated: never (placeholder — populate via `toksi mem decision` / `toksi mem note` or MCP tools)._\n\n\
+        _Last updated: never (placeholder \u{2014} populate via `toksi mem decision` / `toksi mem note` or MCP tools)._\n\n\
         ## Project purpose\n\
         {purpose_text}\n\n\
         ## How to use this memory\n\
@@ -492,8 +492,8 @@ pub fn initial_project_map(root: &Path) -> String {
 pub fn initial_plan(root: &Path) -> String {
     let project_name = root.file_name().and_then(|s| s.to_str()).unwrap_or("project");
     format!(
-        "# {project_name} — plan\n\n\
-        > Editable **intent** file: ideas + plans — what we *mean to do*.\n\
+        "# {project_name} \u{2014} plan\n\n\
+        > Editable **intent** file: ideas + plans \u{2014} what we *mean to do*.\n\
         > `events.jsonl` -> `summary.md` records what *happened*; this file records what we *intend*.\n\n\
         ## Ideas\n\
         _Loose thoughts, not yet committed to._\n\n\

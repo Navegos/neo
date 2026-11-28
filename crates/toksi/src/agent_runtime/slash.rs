@@ -296,6 +296,19 @@ impl SlashCommandEngine {
             "/cluster" => Some(self.handle_wave20_command("cluster", args)),
             "/otel" => Some(self.handle_wave20_command("otel", args)),
             "/voice" => Some(self.handle_wave20_command("voice", args)),
+            "/heal-ascii" | "/heal-encoding" => Some({
+                let apply = args.split_whitespace().any(|t| t == "--apply");
+                let rep = crate::security::ascii_guard::audit_or_heal_workspace(&root, None, apply);
+                format!(
+                    "[/heal-ascii] mode={} scanned={} clean={} dirty={} healed={} remaining={}",
+                    if apply { "apply" } else { "check" },
+                    rep.files_scanned,
+                    rep.clean_files,
+                    rep.dirty_files,
+                    rep.healed_files,
+                    rep.findings.len()
+                )
+            }),
             _ => global_plugin_slash_router().dispatch(trimmed).or_else(|| {
                 load_custom_slash_commands(&root)
                     .into_iter()
@@ -851,7 +864,12 @@ impl SlashCommandEngine {
         match loaded {
             Ok(Some(cp)) => {
                 let preflight = validate_dirty_tree_and_plugins(Some(root), &cp);
-                let cross = super::orchestration_resume::prepare_cross_chat_resume(root, &cp.plan_id).ok();
+                let cross = super::orchestration_resume::prepare_cross_chat_resume_with_loaded(
+                    root,
+                    &cp,
+                    &preflight,
+                )
+                .ok();
                 let _ = crate::agent_runtime::acp::handle_acp_jsonrpc(
                     &json!({
                         "jsonrpc": "2.0",

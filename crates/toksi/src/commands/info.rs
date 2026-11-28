@@ -58,7 +58,7 @@ pub fn run_info() -> i32 {
         tree_leaf(&C.dim("none detected on this machine"));
     } else {
         for (agent, dir) in &detected_agents {
-            let path_str = if !dir.is_empty() { paint_path(dir) } else { C.dim("—") };
+            let path_str = if !dir.is_empty() { paint_path(dir) } else { C.dim("\u{2014}") };
             tree_leaf(&format!("{} {} {}", C.green(Sym::CHECK), paint_name(&pad_end(&agent.label, 16)), path_str));
         }
     }

@@ -207,7 +207,7 @@ fn test_phase21_3_external_13_ide_plugin_host_protocol() {
 
 #[test]
 fn test_phase21_4_zoo_code_agent_orchestrator_11_pillars_and_495_vaults() {
-    assert_eq!(total_mandated_vault_count(), 495);
+    assert_eq!(total_mandated_vault_count(), 502);
     assert_eq!(WAVE21_RECONCILED_VAULTS, &["Zoo-Code", "agent-orchestrator"]);
     assert_eq!(ELEVEN_AIML_PILLARS.len(), 11);
 

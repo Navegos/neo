@@ -8,7 +8,7 @@
 //! `candle`, `candle-vllm`, `mistral.rs`, `dynamo`, `velo`, `exo`, `mlx`, `vllm`, `sglang`,
 //! `TensorRT-LLM`, `exllamav2`, `lmdeploy`, `tabbyAPI`, `mlc-llm`, `jan`, `Mysti`, `koboldcpp`,
 //! `llamafile`, `LocalAI`, `FastChat`, `LitServe`, `aitune`, `radixshmem`, `modelexpress`, `nixl`)
-//! plus Section 2.8–2.10 vLLM/DeepSeek/SGLang/HF/NeMo/PyTorch/TensorRT/Triton/GPUStack/CUDA/Slurm
+//! plus Section 2.8--2.10 vLLM/DeepSeek/SGLang/HF/NeMo/PyTorch/TensorRT/Triton/GPUStack/CUDA/Slurm
 //! telemetry & recipe adapters (`vmon`, `cuda-rust`, `srt-slurm`).
 
 #![deny(unsafe_code)]
@@ -156,6 +156,17 @@ pub const SECTION_2_15_TO_2_17_VAULTS: &[&str] = &[
 /// Wave 21 reconciled vaults (`Zoo-Code`, `agent-orchestrator`), bringing total mandated vaults to 495.
 pub const WAVE21_RECONCILED_VAULTS: &[&str] = &["Zoo-Code", "agent-orchestrator"];
 
+/// Wave 22 mandated TUI & encoding vaults (7 vaults), promoting total mandated vaults from 495 -> 502.
+pub const WAVE22_VAULTS: &[&str] = &[
+    "ratatui",
+    "ratatui-image",
+    "tui-realm",
+    "iocraft",
+    "r3bl-open-core",
+    "MojibakeLab",
+    "python-ftfy",
+];
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AiMlPillar {
@@ -276,7 +287,8 @@ mod tests {
         assert_eq!(hf.default_port, 8090);
         assert_eq!(SECTION_2_15_TO_2_17_VAULTS.len(), 61);
         assert_eq!(WAVE21_RECONCILED_VAULTS.len(), 2);
+        assert_eq!(WAVE22_VAULTS.len(), 7);
         assert_eq!(ELEVEN_AIML_PILLARS.len(), 11);
-        assert_eq!(total_mandated_vault_count(), 495);
+        assert_eq!(total_mandated_vault_count(), 502);
     }
 }

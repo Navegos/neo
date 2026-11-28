@@ -29,7 +29,27 @@ pub const DEFAULT_COPILOT_CLI_PORT: u16 = 8790;
 pub const DEFAULT_PROTOCOL_BUS_PORT: u16 = 9098;
 pub const DEFAULT_AI_GATEWAY_PORT: u16 = 9099;
 pub const DEFAULT_DASHBOARD_PORT: u16 = 9100;
+pub const DEFAULT_SAST_SERVICE_PORT: u16 = 9101;
+pub const DEFAULT_PLUGIN_HOST_PORT: u16 = 9102;
+pub const DEFAULT_OTEL_HTTP_PORT: u16 = 4318;
+pub const DEFAULT_PROMETHEUS_METRICS_PORT: u16 = 9464;
 pub const DEFAULT_BYOK_GATEWAY_PORT: u16 = 18787;
+
+fn default_sast_service_port() -> u16 {
+    DEFAULT_SAST_SERVICE_PORT
+}
+
+fn default_plugin_host_port() -> u16 {
+    DEFAULT_PLUGIN_HOST_PORT
+}
+
+fn default_otel_http_port() -> u16 {
+    DEFAULT_OTEL_HTTP_PORT
+}
+
+fn default_prometheus_metrics_port() -> u16 {
+    DEFAULT_PROMETHEUS_METRICS_PORT
+}
 
 #[derive(Debug, Error)]
 pub enum ConfigError {
@@ -80,6 +100,14 @@ pub struct PortsConfig {
     pub ai_gateway: u16,
     #[serde(alias = "cockpit")]
     pub dashboard: u16,
+    #[serde(default = "default_sast_service_port")]
+    pub sast_service: u16,
+    #[serde(default = "default_plugin_host_port")]
+    pub plugin_host: u16,
+    #[serde(default = "default_otel_http_port")]
+    pub otel_http: u16,
+    #[serde(default = "default_prometheus_metrics_port")]
+    pub prometheus_metrics: u16,
 }
 
 impl Default for PortsConfig {
@@ -93,6 +121,10 @@ impl Default for PortsConfig {
             byok_gateway: DEFAULT_BYOK_GATEWAY_PORT,
             ai_gateway: DEFAULT_AI_GATEWAY_PORT,
             dashboard: DEFAULT_DASHBOARD_PORT,
+            sast_service: DEFAULT_SAST_SERVICE_PORT,
+            plugin_host: DEFAULT_PLUGIN_HOST_PORT,
+            otel_http: DEFAULT_OTEL_HTTP_PORT,
+            prometheus_metrics: DEFAULT_PROMETHEUS_METRICS_PORT,
         }
     }
 }
@@ -111,9 +143,26 @@ impl PortsConfig {
         ]
     }
 
+    pub fn all_service_ports(&self) -> [(&'static str, u16); 12] {
+        [
+            ("headroom_proxy", self.headroom_proxy),
+            ("grok_oauth_proxy", self.grok_oauth_proxy),
+            ("copilot_vscode_proxy", self.copilot_vscode_proxy),
+            ("copilot_cli_proxy", self.copilot_cli_proxy),
+            ("protocol_bus", self.protocol_bus),
+            ("byok_gateway", self.byok_gateway),
+            ("ai_gateway", self.ai_gateway),
+            ("dashboard", self.dashboard),
+            ("sast_service", self.sast_service),
+            ("plugin_host", self.plugin_host),
+            ("otel_http", self.otel_http),
+            ("prometheus_metrics", self.prometheus_metrics),
+        ]
+    }
+
     pub fn validate(&self) -> Result<(), ConfigError> {
-        let mut seen: HashMap<u16, &'static str> = HashMap::with_capacity(8);
-        for (name, port) in self.all_ports() {
+        let mut seen: HashMap<u16, &'static str> = HashMap::with_capacity(12);
+        for (name, port) in self.all_service_ports() {
             if port == 0 {
                 return Err(ConfigError::ZeroPort { field: name });
             }
@@ -260,10 +309,47 @@ impl Default for ByokTableEntry {
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(default)]
 pub struct RepositoriesConfig {
-    pub neo_dir: String,
     pub advisory_dir: String,
     pub skills_dir: String,
     pub user_skills_dir: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(default)]
+pub struct AsciiHealerConfig {
+    pub enabled: bool,
+    pub enforce_7bit_ascii: bool,
+    pub repair_mojibake: bool,
+    pub repair_line_endings: bool,
+    pub strip_bom: bool,
+    pub preserve_code_escapes: bool,
+}
+
+impl Default for AsciiHealerConfig {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            enforce_7bit_ascii: true,
+            repair_mojibake: true,
+            repair_line_endings: true,
+            strip_bom: true,
+            preserve_code_escapes: true,
+        }
+    }
+}
+
+/// Detect legacy/deprecated keys such as `[repositories].neo_dir` in raw `config.toml`.
+pub fn detect_deprecated_config_keys(raw_toml: &str) -> Vec<String> {
+    let mut warnings = Vec::new();
+    let Ok(val) = toml::from_str::<toml::Value>(raw_toml) else {
+        return warnings;
+    };
+    if let Some(repos) = val.get("repositories").and_then(|v| v.as_table())
+        && repos.contains_key("neo_dir")
+    {
+        warnings.push("repositories.neo_dir is removed; <neo> is auto-detected from .git/config".to_string());
+    }
+    warnings
 }
 
 fn default_true_sec() -> bool {
@@ -637,7 +723,10 @@ impl Default for DashboardConfig {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(default)]
 pub struct TuiConfig {
+    pub engine: String,
     pub mouse_capture: bool,
+    pub enable_mouse_hover: bool,
+    pub key_press_only: bool,
     pub tick_rate_ms: u64,
     pub tabs_count: u8,
     pub chat_ui_enabled: bool,
@@ -647,7 +736,10 @@ pub struct TuiConfig {
 impl Default for TuiConfig {
     fn default() -> Self {
         Self {
+            engine: "r3bl".to_string(),
             mouse_capture: true,
+            enable_mouse_hover: true,
+            key_press_only: true,
             tick_rate_ms: 100,
             tabs_count: 10,
             chat_ui_enabled: true,
@@ -777,6 +869,7 @@ pub struct ToksiTomlConfig {
     pub byok: HashMap<String, ByokTableEntry>,
     pub byok_profiles: Vec<ByokProfileConfig>,
     pub repositories: RepositoriesConfig,
+    pub ascii_healer: AsciiHealerConfig,
     pub security: SecurityConfig,
     #[serde(alias = "testing")]
     pub test: TestConfig,
@@ -1087,6 +1180,161 @@ pub fn enabled_byok_profile_count() -> usize {
         })
         .unwrap_or(0);
     table_count + cfg_count + db_count
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ByokSyncReport {
+    pub imported_to_db: usize,
+    pub exported_to_toml: usize,
+    pub preserved_secret_refs: usize,
+}
+
+/// Bidirectionally synchronize non-secret BYOK profile metadata between `ToksiTomlConfig`
+/// (`[byok.*]` / `[[byok_profiles]]`) and SQLite `byok_profiles` without writing plaintext secrets.
+pub fn sync_byok_bidirectional(
+    cfg: &mut ToksiTomlConfig,
+    db: &mut crate::db::ToksiConfigDb,
+) -> Result<ByokSyncReport, String> {
+    let existing = db
+        .list_byok_profiles()
+        .map_err(|e| format!("Failed listing DB BYOK profiles: {e}"))?;
+    let mut by_id: HashMap<String, crate::db::ByokProfileRecord> =
+        existing.into_iter().map(|r| (r.id.clone(), r)).collect();
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0);
+
+    let mut report = ByokSyncReport::default();
+
+    for p in &cfg.byok_profiles {
+        if p.provider_id.trim().is_empty() && p.model_id.trim().is_empty() {
+            continue;
+        }
+        let pid = if !p.id.trim().is_empty() {
+            p.id.trim().to_string()
+        } else {
+            format!(
+                "{}:{}",
+                p.provider_id.trim().to_ascii_lowercase(),
+                p.instance_label.trim()
+            )
+        };
+        let prev = by_id.get(&pid).cloned();
+        let mut rec = prev.clone().unwrap_or_default();
+        if prev.as_ref().is_some_and(|r| !r.secret_ref.trim().is_empty()) {
+            report.preserved_secret_refs += 1;
+        }
+        rec.id = pid.clone();
+        rec.provider_id = p.provider_id.trim().to_string();
+        rec.instance_label = p.instance_label.trim().to_string();
+        rec.model_id = p.model_id.trim().to_string();
+        rec.thinking_effort = if p.thinking_effort.trim().is_empty() {
+            "medium".to_string()
+        } else {
+            p.thinking_effort.trim().to_string()
+        };
+        rec.base_url = p.base_url.trim().trim_end_matches('/').to_string();
+        rec.auth_mode = if p.auth_mode.trim().is_empty() {
+            "api_key".to_string()
+        } else {
+            p.auth_mode.trim().to_string()
+        };
+        rec.gcp_project = p.gcp_project.trim().to_string();
+        rec.gcp_location = if p.gcp_location.trim().is_empty() {
+            "us-central1".to_string()
+        } else {
+            p.gcp_location.trim().to_string()
+        };
+        rec.is_active = p.enabled;
+        rec.temperature = p.temperature;
+        rec.top_p = p.top_p;
+        rec.top_k = p.top_k.map(i64::from);
+        if rec.created_at == 0 {
+            rec.created_at = now;
+        }
+        rec.updated_at = now;
+        if prev.as_ref() != Some(&rec) {
+            db.upsert_byok_profile(&rec)
+                .map_err(|e| format!("Failed syncing BYOK profile '{}': {e}", rec.id))?;
+            by_id.insert(pid, rec);
+            report.imported_to_db += 1;
+        }
+    }
+
+    for (key, entry) in &cfg.byok {
+        let provider_id = if !entry.provider_id.trim().is_empty() {
+            entry.provider_id.trim().to_ascii_lowercase()
+        } else {
+            key.trim().to_ascii_lowercase()
+        };
+        if provider_id.is_empty() || entry.model.trim().is_empty() {
+            continue;
+        }
+        let pid = format!("{}:toml-default", provider_id);
+        let prev = by_id.get(&pid).cloned();
+        let mut rec = prev.clone().unwrap_or_default();
+        if prev.as_ref().is_some_and(|r| !r.secret_ref.trim().is_empty()) {
+            report.preserved_secret_refs += 1;
+        }
+        rec.id = pid.clone();
+        rec.provider_id = provider_id;
+        rec.instance_label = "toml-default".to_string();
+        rec.model_id = entry.model.trim().to_string();
+        rec.thinking_effort = if entry.effort.trim().is_empty() {
+            "medium".to_string()
+        } else {
+            entry.effort.trim().to_string()
+        };
+        rec.base_url = entry.base_url.trim().trim_end_matches('/').to_string();
+        rec.is_active = entry.enabled;
+        if rec.created_at == 0 {
+            rec.created_at = now;
+        }
+        rec.updated_at = now;
+        if prev.as_ref() != Some(&rec) {
+            db.upsert_byok_profile(&rec)
+                .map_err(|e| format!("Failed syncing [byok.{}] profile: {e}", rec.id))?;
+            by_id.insert(pid, rec);
+            report.imported_to_db += 1;
+        }
+    }
+
+    let db_rows = db
+        .list_byok_profiles()
+        .map_err(|e| format!("Failed reading DB BYOK profiles: {e}"))?;
+    for rec in db_rows {
+        let projected = ByokProfileConfig {
+            id: rec.id.clone(),
+            provider_id: rec.provider_id.clone(),
+            instance_label: rec.instance_label.clone(),
+            model_id: rec.model_id.clone(),
+            thinking_effort: rec.thinking_effort.clone(),
+            temperature: rec.temperature,
+            top_p: rec.top_p,
+            top_k: rec.top_k.and_then(|v| u32::try_from(v).ok()),
+            base_url: rec.base_url.clone(),
+            enabled: rec.is_active,
+            auth_mode: rec.auth_mode.clone(),
+            gcp_project: rec.gcp_project.clone(),
+            gcp_location: rec.gcp_location.clone(),
+        };
+        if let Some(pos) = cfg.byok_profiles.iter().position(|p| {
+            (!p.id.trim().is_empty() && p.id == rec.id)
+                || (p.provider_id.eq_ignore_ascii_case(&rec.provider_id)
+                    && p.instance_label == rec.instance_label)
+        }) {
+            if cfg.byok_profiles[pos] != projected {
+                cfg.byok_profiles[pos] = projected;
+                report.exported_to_toml += 1;
+            }
+        } else {
+            cfg.byok_profiles.push(projected);
+            report.exported_to_toml += 1;
+        }
+    }
+
+    Ok(report)
 }
 
 #[cfg(test)]

@@ -177,7 +177,7 @@ pub fn filter_cargo_nextest(raw: &str, exit_code: i32) -> String {
             || trimmed.starts_with("Finished")
             || trimmed.starts_with("Locking")
             || trimmed.starts_with("Updating")
-            || trimmed.starts_with("────")
+            || trimmed.starts_with("\u{2500}\u{2500}\u{2500}\u{2500}")
             || trimmed.starts_with("Nextest run ID")
         {
             continue;
@@ -343,7 +343,7 @@ pub fn filter_vitest_npm(raw: &str, exit_code: i32) -> String {
 
     for line in raw.lines() {
         let trimmed = line.trim();
-        if trimmed.starts_with("FAIL ") || trimmed.starts_with("✕ ") {
+        if trimmed.starts_with("FAIL ") || trimmed.starts_with("\u{2715} ") {
             in_fail_block = true;
             failures.push(line);
             continue;
@@ -512,11 +512,11 @@ pub fn filter_playwright(raw: &str, exit_code: i32) -> String {
 
     for line in raw.lines() {
         let trimmed = line.trim();
-        if trimmed.starts_with("✓ ") || trimmed.starts_with("[pass]") {
+        if trimmed.starts_with("\u{2713} ") || trimmed.starts_with("[pass]") {
             passed += 1;
             continue;
         }
-        if trimmed.starts_with("✘ ") || trimmed.starts_with("✕ ") || trimmed.starts_with("Error: ") {
+        if trimmed.starts_with("\u{2718} ") || trimmed.starts_with("\u{2715} ") || trimmed.starts_with("Error: ") {
             in_fail = true;
             failures.push(line.to_string());
             continue;
@@ -820,7 +820,7 @@ mod tests {
 
     #[test]
     fn test_filter_playwright() {
-        let raw = "✓ 1 test.spec.ts:12:1 › should load page\n✓ 2 test.spec.ts:25:1 › should submit form\n  2 passed (3.4s)\n";
+        let raw = "\u{2713} 1 test.spec.ts:12:1 \u{203A} should load page\n\u{2713} 2 test.spec.ts:25:1 \u{203A} should submit form\n  2 passed (3.4s)\n";
         let out = filter_playwright(raw, 0);
         assert_eq!(out, "playwright: 2 passed (3.4s)");
     }
@@ -879,7 +879,7 @@ mod tests {
 
     #[test]
     fn test_filter_artisan_test() {
-        let raw = "   PASS  Tests\\Unit\\ExampleTest\n  ✓ basic test\n\n  Tests:  1 passed (1 assertions)\n  Duration: 0.05s\n";
+        let raw = "   PASS  Tests\\Unit\\ExampleTest\n  \u{2713} basic test\n\n  Tests:  1 passed (1 assertions)\n  Duration: 0.05s\n";
         let out = filter_artisan_test(raw, 0);
         assert!(out.contains("artisan test: Tests:  1 passed (1 assertions)"));
     }

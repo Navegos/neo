@@ -32,7 +32,7 @@ pub fn render_graph_view(f: &mut Frame, area: Rect, app: &App) {
 
     if app.graph.search_active {
         search_spans.push(Span::styled(
-            format!("{}█", app.graph.search_query),
+            format!("{}\u{2588}", app.graph.search_query),
             Style::default().fg(Color::White).bg(Color::Rgb(40, 40, 40)),
         ));
     } else if app.graph.search_query.is_empty() {
@@ -41,12 +41,12 @@ pub fn render_graph_view(f: &mut Frame, area: Rect, app: &App) {
         search_spans.push(Span::styled(&app.graph.search_query, Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)));
     }
 
-    search_spans.push(Span::raw(" │ "));
+    search_spans.push(Span::raw(" \u{2502} "));
     search_spans.push(Span::styled(
         format!("Indexed: {} symbols ({} files, 45 langs)", app.graph.total_symbols, app.graph.total_files),
         Style::default().fg(Color::Gray),
     ));
-    search_spans.push(Span::raw(" │ "));
+    search_spans.push(Span::raw(" \u{2502} "));
     search_spans.push(Span::styled("ast-grep/SCIP/Repomix | skill-scanner: CLEAN | advisory: READY | 'b' Blast 'r' Reindex", Style::default().fg(Color::DarkGray)));
 
     f.render_widget(Paragraph::new(Line::from(search_spans)).block(Block::default().borders(Borders::BOTTOM)), chunks[0]);
@@ -153,7 +153,7 @@ pub fn render_graph_view(f: &mut Frame, area: Rect, app: &App) {
         } else {
             for caller in &app.graph.active_callers {
                 call_lines.push(Line::from(vec![
-                    Span::styled("  ▲ ", Style::default().fg(Color::Cyan)),
+                    Span::styled("  \u{25B2} ", Style::default().fg(Color::Cyan)),
                     Span::styled(&caller.name, Style::default().fg(Color::White)),
                     Span::styled(format!(" ({}:{})", caller.file, caller.line), Style::default().fg(Color::DarkGray)),
                 ]));
@@ -167,7 +167,7 @@ pub fn render_graph_view(f: &mut Frame, area: Rect, app: &App) {
         } else {
             for callee in &app.graph.active_callees {
                 call_lines.push(Line::from(vec![
-                    Span::styled("  ▼ ", Style::default().fg(Color::Magenta)),
+                    Span::styled("  \u{25BC} ", Style::default().fg(Color::Magenta)),
                     Span::styled(&callee.name, Style::default().fg(Color::White)),
                     Span::styled(format!(" ({}:{})", callee.file, callee.line), Style::default().fg(Color::DarkGray)),
                 ]));
@@ -193,14 +193,14 @@ pub fn render_graph_view(f: &mut Frame, area: Rect, app: &App) {
         blast_lines.push(Line::from(vec![
             Span::styled("Max Impact Depth: ", Style::default().fg(Color::Yellow)),
             Span::styled(format!("{} layers", report.max_depth), Style::default().fg(Color::Cyan)),
-            Span::raw(" │ Affected Tests: "),
+            Span::raw(" \u{2502} Affected Tests: "),
             Span::styled(format!("{} test suites", report.affected_tests.len()), Style::default().fg(Color::Green)),
         ]));
         blast_lines.push(Line::raw(""));
         blast_lines.push(Line::from(Span::styled("Impact Tree:", Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD))));
 
         for (idx, item) in report.tree_items.iter().enumerate() {
-            let prefix = if idx == report.tree_items.len() - 1 { "└── " } else { "├── " };
+            let prefix = if idx == report.tree_items.len() - 1 { "\u{2514}\u{2500}\u{2500} " } else { "\u{251C}\u{2500}\u{2500} " };
             let indent = "    ".repeat(item.depth.saturating_sub(1));
             blast_lines.push(Line::from(vec![
                 Span::styled(format!("{}{}", indent, prefix), Style::default().fg(Color::DarkGray)),

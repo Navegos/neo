@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "hash_algorithm_note": "pure_rust_blake3",
-  "cargo_lock_blake3": "a73bf422fa8f6a5fab348164ad40dc5c472084ae1a4572c1dd30ed1ca1415edc",
+  "cargo_lock_blake3": "8bccd55e1e7c9c388992ee1e395c08986b91c2c2353045c3b88004035758266d",
   "suites": {
     "antigravity_auth_verification": {
       "watched_paths": [
@@ -10,7 +10,7 @@
         "crates/toksi/tests/antigravity_auth_verification.rs"
       ],
       "tree_blake3": "6e23b361e6233873fc770a1315921a7ecea0ad96cf596c88ccba9cb38f2bdf20",
-      "last_passed_unix": 1795680029,
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -25,8 +25,8 @@
         "crates/toksi/src/",
         "crates/toksi/tests/benchmarks.rs"
       ],
-      "tree_blake3": "8ab477d3462fbbc6576b39c857c6d4f779df4d204a4cf60de56b86bff8734281",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "aae9f31c42cf264b0c2ca5b5cbb9acd64925f38309ba031cacf0dc4d9abdbf0f",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -41,8 +41,8 @@
         "crates/toksi/src/",
         "crates/toksi/tests/e2e_tests.rs"
       ],
-      "tree_blake3": "f495d1dd46f64f1ecd5bd4e367cf6d645658e7bf1f13edef9ad86056346c588f",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "ba7d4154abf06cf52915a96fa5156ec73649e495cf7dde06c45341aa7a7814d3",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -59,7 +59,7 @@
         "crates/toksi/tests/keyring_db_byok_verification.rs"
       ],
       "tree_blake3": "7adf7314d5a558cafd0d54142d944c6d2ae858f1a8e2c295ba3c3edc009b9cc9",
-      "last_passed_unix": 1795680029,
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -76,7 +76,7 @@
         "crates/toksi/tests/phase10_env_injector_verification.rs"
       ],
       "tree_blake3": "4c151dbf409c3002a14b9d122b4df21af2fe2e91c157ab2cd7b2ec314b7f7a5c",
-      "last_passed_unix": 1795680029,
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -92,8 +92,8 @@
         "crates/toksi/src/commands/init.rs",
         "crates/toksi/tests/phase11_doctor_self_healing_verification.rs"
       ],
-      "tree_blake3": "4c424bdad515a75c2f7be11b36f32b7727d3aa57a6080c5868fac0b21a14fdc8",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "e676b2fd4848efe80e18997811cbf6ddf8949a5dcb1a24557d5134aba32a777a",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -110,8 +110,8 @@
         "crates/toksi/src/telemetry/",
         "crates/toksi/tests/phase12_tui_dashboard_verification.rs"
       ],
-      "tree_blake3": "edad373167dda842f15e4287a43f7b5a47566bff22a6132b44d5ed748d119bbc",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "23534586ea6193355808dc9eb887536b6d65cf060fbfa43ff8e6a86d91225fe3",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -126,8 +126,8 @@
         "crates/toksi/src/",
         "crates/toksi/tests/phase13_e2e_verification.rs"
       ],
-      "tree_blake3": "78e4d7cb11dece3e85e28ab131c89821fd8f46a46805cdc02e6155cb1a0215e2",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "0e984b78d820720b385969bb3c9fd2f47d83dc1b3bb0da284aa8e406af1b01d7",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -144,7 +144,7 @@
         "crates/toksi/tests/phase14_keyring_config_db_verification.rs"
       ],
       "tree_blake3": "001f0b4c0110e1ca1c6ca8d21692f2cda8ee4cc8a876aa4074c552d513528c5a",
-      "last_passed_unix": 1795680029,
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -161,8 +161,8 @@
         "crates/toksi/src/agents/",
         "crates/toksi/tests/phase15_1_topology_and_standards_verification.rs"
       ],
-      "tree_blake3": "2e18ff0a72640877dcb01d1a6c69832c9634eabebafaf02a3a481a1f0fd3c1e7",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "3eee196146ede9e3d93518c05f3dc17f0f5e70b1de69c45fbade809ca76aff68",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -180,8 +180,8 @@
         "crates/toksi/src/headroom/",
         "crates/toksi/tests/phase15_2_unified_8port_daemon_verification.rs"
       ],
-      "tree_blake3": "44f8a1b6265ce0c9b53f5cdecd472e569162d0fd7a90d1499d166f5e1ee2badc",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "9c0011a4e3b318a071f9e522f9224fef1084456abc054fdd1f93a0b13e14f576",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -198,8 +198,8 @@
         "crates/toksi/src/tools/",
         "crates/toksi/tests/phase15_3_to_15_6_ecosystem_verification.rs"
       ],
-      "tree_blake3": "d51ba799edafe60bd8bda5dad2f47a842eda0662d0cce4922d891f9338e653c7",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "3e951c306dae344ea883a60f16b3d06fb69825517239f486d9fd7d54cbe256a5",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -215,8 +215,8 @@
         "crates/toksi/src/dashboard/",
         "crates/toksi/tests/phase16_ui_and_open_agents_verification.rs"
       ],
-      "tree_blake3": "0fad59d712c9b8d2fc461ce0ded5c3c603d6dade380eda8c62005587f25f6423",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "08fe9adf796538c8f3409c2aadc12ed8fd5de074aee82dd2de08604432b09219",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -233,8 +233,8 @@
         "crates/toksi/src/headroom/",
         "crates/toksi/tests/phase17_1_to_17_4_config_byok_treesitter_verification.rs"
       ],
-      "tree_blake3": "59e349d9c6be81702caadf59055c206452d4606a85a1ee0fce08f9d4609be716",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "e1524fe3575de49169de43d57a292b1500e3c036f77715f93fc9f01b9d94d5e3",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -249,8 +249,8 @@
         "crates/toksi/src/agent_runtime/",
         "crates/toksi/tests/phase17_5_agent_runtime_verification.rs"
       ],
-      "tree_blake3": "dca81e475facc620770bb518e9651594240f2ce9a966cb63c518c1177aae623a",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "192cb0e047a44bf4361cb9ecbf1706e3a404b255b47aea41b0326f99b64126ab",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -266,8 +266,8 @@
         "crates/toksi/src/telemetry/",
         "crates/toksi/tests/phase17_6_gateway_accounting_verification.rs"
       ],
-      "tree_blake3": "c438192b215c8677fb268d76c65ff52577d405dbf921daa2b8e0e40bede214ee",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "6ceb7359d89c096ba92f4ad7762c10b76a5587f3561b14e9547d773145f2d1f6",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -284,8 +284,8 @@
         "crates/toksi/src/commands/test_runner.rs",
         "crates/toksi/tests/phase17_7_ui_parity_and_test_baseline_verification.rs"
       ],
-      "tree_blake3": "a7ffe9eb3022d611fdf35c287118709f3aa49bfc277ec801b67c6432ac3fe2ad",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "830e0a279560cb88fb808f067ff051e94220365e14682eb886b66e852b09a08b",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -302,8 +302,8 @@
         "crates/toksi/src/rules/",
         "crates/toksi/tests/phase18_1_to_18_6_siagent_and_vaults_verification.rs"
       ],
-      "tree_blake3": "6ef457ba70c7a86b8de08b1af5161402228e88b623c3d90c31e466b29c88de3b",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "d54989f99eeef684e345e3a15b1f0a19c17e84a91b4595d342b626f7b8a407d5",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -327,8 +327,8 @@
         "crates/toksi/src/validator/",
         "crates/toksi/tests/phase18_1_vault_synthesis_verification.rs"
       ],
-      "tree_blake3": "2c760d4472d55025757f2d5ab6ce453bd6c0e1c12a97f6dbba5d953e2b66316a",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "f8b457d952a8047f6f6909fdd304bac2e1d25304e5bc706c3507b6c1cd979c61",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -351,8 +351,8 @@
         "crates/toksi/src/commands/plugin.rs",
         "crates/toksi/tests/phase18_2_security_and_skills_verification.rs"
       ],
-      "tree_blake3": "080568af190871da47d6634980282eeff201febe1a5d0b72ebeda24dd10cd922",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "1a392f8ba0cf398eb5c5498daf9571d03e5e43c38a31d88d906dcc9b2a73e5ed",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -375,8 +375,8 @@
         "crates/toksi/src/agent_runtime/graph_checkpoint.rs",
         "crates/toksi/tests/phase18_3_adc_effort_checkpoint_verification.rs"
       ],
-      "tree_blake3": "ab2c27f203fd464f4182b40a913a8fc9004938f525c327ca985387b9bb74f26c",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "5305daeff622029fc864f2191886157ff2bd9af8332b35e2efd7c6a1c449e975",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -393,8 +393,8 @@
         "crates/toksi/src/rules/cli.rs",
         "crates/toksi/tests/phase18_4_doc_and_checkpoint_hygiene.rs"
       ],
-      "tree_blake3": "d32347d5bc8f8659090ef62e65ebff6ab1711ec8ea8245df55c0d63e8b875f8f",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "29d35828b2aa65e036f386c2d24d36528979e4cdd6a985fcbf6465f7bb923733",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -413,8 +413,8 @@
         "crates/toksi/src/config/mod.rs",
         "crates/toksi/tests/phase18_5_adr_sandbox_and_guard_verification.rs"
       ],
-      "tree_blake3": "a2ec044ddb555eb22cd774fc8681d65fbd9ccc3bda5f39b2812e143db8d4cfd0",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "4c10ed4acdabf84412965adfa5c4943b83a25ebb1349f9b367e3427acc9f2538",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -435,8 +435,8 @@
         "crates/toksi/src/tools/direct_wire.rs",
         "crates/toksi/tests/phase18_6_siagent_and_inference_stack_verification.rs"
       ],
-      "tree_blake3": "fde6ebd008e8fd147c4ecf3ed8e485febb7b449e074b5b2450078f2131004f43",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "b0b1b6cf71dcc3fcbfa783c45ed7ad5745542abe0c5310e02a38ed769abe56ba",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -453,8 +453,8 @@
         "crates/toksi/src/commands/ctx.rs",
         "crates/toksi/tests/phase19_1_ctxmode_rename_verification.rs"
       ],
-      "tree_blake3": "cec588d1e36252c29a690ed5fef62e5f332b120a9ad5697398c41dd802b09d01",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "76954c3cfb4023fd26c851a0fc38878c82b82b90e6550ae5eacb8d89f6e74c62",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -472,8 +472,8 @@
         "docker/Dockerfile.test",
         "crates/toksi/tests/phase19_1_to_19_6_verification.rs"
       ],
-      "tree_blake3": "e0e6616e86145e28382497d3fb1182916979bc4590359162133d5c878dbdc3a0",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "bf17a32dc3232de41cb8409e6e1e2b70fa65115ea436c739cd16a951057fea95",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -490,8 +490,8 @@
         "crates/toksi/src/commands/worker.rs",
         "crates/toksi/tests/phase19_2_multiprocess_supervisor_ipc_verification.rs"
       ],
-      "tree_blake3": "685213ae8a6cfb0c8d85ef9614a09ad1b2980500a4ae026259a0a094250f8f31",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "3b3a561d20e389a059c8e3df18e899f1ed7e1d182852ee07d4e02d4b11fd4c7c",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -509,7 +509,7 @@
         "crates/toksi/tests/phase19_3_live_safe_test_isolation_verification.rs"
       ],
       "tree_blake3": "996e57d0fb88616e9d5e8dd54e3e3624dd193ffd7515608729603ad7909850d9",
-      "last_passed_unix": 1795680029,
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -525,8 +525,8 @@
         "crates/toksi/src/rules/",
         "crates/toksi/tests/phase19_4_zero_pollution_hygiene_verification.rs"
       ],
-      "tree_blake3": "21fe59f0e3bcc8fdfff7a2b000fb3ecfbfc6004da1c9b3a0485b20417f9041b1",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "246720488289fcc713f99f1839759942188fb70f00ca24d5a3badebe35263342",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -543,8 +543,8 @@
         "crates/toksi/src/tools/multi_protocol.rs",
         "crates/toksi/tests/phase19_5_siagent_workforce_anp_security_verification.rs"
       ],
-      "tree_blake3": "70d9ead02442938d7bfa0de9eeb9bf52e7edd86eb35622039c40246180543359",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "bbef15fdfeb469a33e0d5eed13ab7461fe1dd42e3b5fbae815aa5f4727740de3",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -563,8 +563,8 @@
         "crates/toksi/src/commands/eval.rs",
         "crates/toksi/tests/phase19_6_training_serving_multimodal_verification.rs"
       ],
-      "tree_blake3": "4f5c6b01dd3a4108d0d63d8b8047fafa2856b063251491fd5299d46f5b9b10d5",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "2d2abd1cca5b114b690e3f098001c83f0626088ca47e0fda3a622fd501bc79d7",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -579,8 +579,8 @@
         "crates/toksi/src/rtk/",
         "crates/toksi/tests/phase1_rtk_verification.rs"
       ],
-      "tree_blake3": "956a99f5695e585fabc20812bd33ae1a87773e98f2f6e2342127260e9237682a",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "4ca6c307efe6c4056573f5bdcc92427e0fefa78cd25d14f1fab64d0b36e30d19",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -602,8 +602,8 @@
         "docker/compose.test.yaml",
         "crates/toksi/tests/phase20_1_to_20_6_verification.rs"
       ],
-      "tree_blake3": "f58d03badb762f4b91e16177efaff7841a74fa951c9c4d9622f314649c8d25c2",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "869b2da5c3b2eede6757581c16a4bf05ca5dfa8f842920696d8efcca3c731026",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -628,8 +628,8 @@
         "crates/toksi/src/projectmem/plan_checkpoint.rs",
         "crates/toksi/tests/phase21_1_to_21_6_verification.rs"
       ],
-      "tree_blake3": "1c9731e92a343c8fc37345b93303ae6c04c8be6350218f976d460f76ab094f51",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "8aed3dc3c241602f18697e96af6832a3799cec1cfc8164c17ce6fcba61723cc1",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -639,13 +639,29 @@
       ],
       "isolation": "ephemeral_tempdir"
     },
+    "phase22_1_to_22_6_verification": {
+      "watched_paths": [
+        "crates/toksi/src/",
+        "crates/toksi/tests/phase22_1_to_22_6_verification.rs"
+      ],
+      "tree_blake3": "a1b8fe68df63018b13f35ddf0e3c3b60ec4d3ace7690dabfc6beaec187248b0a",
+      "last_passed_unix": 1795882189,
+      "cargo_args": [
+        "test",
+        "-p",
+        "toksi",
+        "--test",
+        "phase22_1_to_22_6_verification"
+      ],
+      "isolation": "ephemeral_tempdir"
+    },
     "phase2_projectmem_verification": {
       "watched_paths": [
         "crates/toksi/src/projectmem/",
         "crates/toksi/tests/phase2_projectmem_verification.rs"
       ],
-      "tree_blake3": "b22fab5e73dd5188d4bebe6c4d05a5afaaa5a545ed43e4feecb0d612155844ef",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "899d23833e6513577e4b366a6bac2fb1cbcd4699d2cd7a4458e45440e089c830",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -660,8 +676,8 @@
         "crates/toksi/src/contextmode/",
         "crates/toksi/tests/phase3_contextmode_verification.rs"
       ],
-      "tree_blake3": "b6a0e0241c2535635a15b68e480786c5133f2822a82f1329af4f76b9bccd51dd",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "b307efa24eb2821795760ee140e527297eedc66459dc514d4b3f759429ae89ee",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -677,8 +693,8 @@
         "crates/toksi/src/aimemory/",
         "crates/toksi/tests/phase4_icm_aimemory_verification.rs"
       ],
-      "tree_blake3": "ace3f3ff738b797c265cecd59ecf9042ffbd6c26b433b6af30ef67066c2537ae",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "cecd21e1d31c1cbe5c5fc5b7b6c8328038005ea1f6da6e6f02e22187f2fdacfb",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -694,8 +710,8 @@
         "crates/toksi-grammars/src/",
         "crates/toksi/tests/phase5_codegraph_verification.rs"
       ],
-      "tree_blake3": "04730dfc28c78959dba2561548918d1ab52e2fb059446ec0c3bc4d243a4ecd9a",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "12c9d1661501bbd6cd9fc1e55a763f1879149d53d9968f607551a76dc62e3180",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -711,8 +727,8 @@
         "rules/",
         "crates/toksi/tests/phase6_rules_verification.rs"
       ],
-      "tree_blake3": "544212022ba882fbf1245151671168390550883dee1894db298f3535cabfa870",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "295735b5359a795a03164ec609d63802341ba12c659e07effe222964c1af044c",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -727,8 +743,8 @@
         "crates/toksi/src/gateway/",
         "crates/toksi/tests/phase7_gateway_verification.rs"
       ],
-      "tree_blake3": "ff1d4801714c0ebf0e5b4a7e6012f8036a8528fc6f47b8f9ae107f9d26ef9ae5",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "a7845b0bfecafe489251c3f3544e4278b232eb44664ecaecf149973f2e1e6215",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -743,8 +759,8 @@
         "crates/toksi/src/headroom/",
         "crates/toksi/tests/phase7_headroom_verification.rs"
       ],
-      "tree_blake3": "085f9a1fccd1fcf38baa4a9caa10f4fc13d9c41a5ce9ab7932945b165813fc14",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "67444723a5321a40135991c92ee4ce73022b4d362a414cbd077dffdf542da098",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -759,8 +775,8 @@
         "crates/toksi/src/",
         "crates/toksi/tests/phase7_system_verification.rs"
       ],
-      "tree_blake3": "950d0829c8c4b165f3e7e31b8ab3370e8efdca1779148012472172bd60eadb0a",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "9eacb9a5390dfe5c29c1d6478b089e85653c7a00369875f1939acbfce303999e",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -775,8 +791,8 @@
         "crates/toksi/src/util/",
         "crates/toksi/tests/phase8_downloader_purge_verification.rs"
       ],
-      "tree_blake3": "9836bb2f011cbc569e1562b62461c2e403b230139a0b7bf1c365b8d70b8cc0bc",
-      "last_passed_unix": 1795680029,
+      "tree_blake3": "e30df7e98db414bde7e5abe9bfe94c3edbf04e41c9a6963e06a71bf36fe57c9b",
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",
@@ -792,7 +808,7 @@
         "crates/toksi/tests/phase9_legacy_healing_verification.rs"
       ],
       "tree_blake3": "aae528ab8ddf0f4ad2752f62f0a88dde191826d38507a1938355084013cc6fc7",
-      "last_passed_unix": 1795680029,
+      "last_passed_unix": 1795882189,
       "cargo_args": [
         "test",
         "-p",

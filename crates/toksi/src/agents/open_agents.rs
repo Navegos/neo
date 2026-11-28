@@ -178,9 +178,9 @@ Use toksi in-tree rules (Karpathy, Caveman, Ponytail) for compact, verified engi
     if !agents_md_path.exists() {
         let default_agents_md = r#"# Agent Instructions
 Apply on every coding task:
-- Principles — think, simplify, edit surgically, verify.
-- Response Style (caveman) — terse prose, full technical accuracy.
-- Build Discipline (ponytail) — reuse first, write only what must exist.
+- Principles --- think, simplify, edit surgically, verify.
+- Response Style (caveman) --- terse prose, full technical accuracy.
+- Build Discipline (ponytail) --- reuse first, write only what must exist.
 "#;
         fs::write(&agents_md_path, default_agents_md)?;
         created.push(normalize_path(&agents_md_path.to_string_lossy()));

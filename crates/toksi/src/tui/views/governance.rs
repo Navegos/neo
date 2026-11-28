@@ -81,14 +81,14 @@ pub fn render_governance_view(f: &mut Frame, area: Rect, app: &App) {
         Line::from(vec![
             Span::styled("Profiles/Quotas: ", Style::default().fg(Color::Gray)),
             Span::styled(
-                format!("{} byok_profiles │ {} quota_windows │ {} providers", st.byok_profiles, st.quota_windows, st.providers),
+                format!("{} byok_profiles \u{2502} {} quota_windows \u{2502} {} providers", st.byok_profiles, st.quota_windows, st.providers),
                 Style::default().fg(Color::Cyan),
             ),
         ]),
         Line::from(vec![
             Span::styled("Wave 18 Tables: ", Style::default().fg(Color::Gray)),
             Span::styled(
-                format!("{} plugins │ {} blind_sig │ {} embargoes │ {} adr", st.plugins, st.blind_signatures, st.advisory_embargoes, st.adr_events),
+                format!("{} plugins \u{2502} {} blind_sig \u{2502} {} embargoes \u{2502} {} adr", st.plugins, st.blind_signatures, st.advisory_embargoes, st.adr_events),
                 Style::default().fg(Color::Yellow),
             ),
         ]),
@@ -128,9 +128,9 @@ pub fn render_governance_view(f: &mut Frame, area: Rect, app: &App) {
                 Cell::from(Span::styled(&entry.service, Style::default().fg(Color::White))),
                 Cell::from(Span::styled(&entry.account, Style::default().fg(Color::Yellow))),
                 Cell::from(if entry.present {
-                    Span::styled("● PRESENT", Style::default().fg(Color::Green).add_modifier(Modifier::BOLD))
+                    Span::styled("\u{25CF} PRESENT", Style::default().fg(Color::Green).add_modifier(Modifier::BOLD))
                 } else {
-                    Span::styled("○ CONFIGURED", Style::default().fg(Color::Cyan))
+                    Span::styled("\u{25CB} CONFIGURED", Style::default().fg(Color::Cyan))
                 }),
                 Cell::from(Span::styled(&entry.source, Style::default().fg(Color::Gray))),
             ])
@@ -159,10 +159,10 @@ pub fn render_governance_view(f: &mut Frame, area: Rect, app: &App) {
         vec![Line::from(vec![
             Span::styled("Selected: ", Style::default().fg(Color::Gray)),
             Span::styled(&entry.service, Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
-            Span::raw(" │ "),
+            Span::raw(" \u{2502} "),
             Span::styled("Account: ", Style::default().fg(Color::Gray)),
             Span::styled(&entry.account, Style::default().fg(Color::Yellow)),
-            Span::raw(" │ "),
+            Span::raw(" \u{2502} "),
             Span::styled("Backup File: ", Style::default().fg(Color::Gray)),
             Span::styled("~/.toksi/toksi-backup.json", Style::default().fg(Color::Green)),
         ])]

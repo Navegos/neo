@@ -15,7 +15,7 @@ use crate::util::colors::C;
 pub fn rtk_help_text() -> String {
     let cy = |s: &str| C.cyan(s);
     format!(
-        "{} — embedded Rust Token Killer filter engine\n\n\
+        "{} \u{2014} embedded Rust Token Killer filter engine\n\n\
         {}\n  {} <cmd> [args...]   Execute command and apply token-reduction filters\n\
           {} gain [--json] [--days N] [--reset] [--history]  Show token savings statistics\n\
           {} discover [--json]   Scan coding sessions for missed token savings\n\

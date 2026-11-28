@@ -53,29 +53,29 @@ Written in modern Rust (Edition 2024), `nbuild` provisions clean, immutable tool
 
 ```
 $TOOLCHAINS_DIR/
-│
-├── usr/                                          # Host active runtime prefix ($TOOLCHAINS_DIR/usr/bin in Host PATH)
-│   ├── bin/                                      # Symlinks: host-compatible distro/*/bin/* + DLLs
-│   ├── include/                                  # Symlinks: host headers
-│   ├── lib/                                      # Symlinks: host libraries
-│   └── share/                                    # Symlinks: host pkgconfig (.pc), cmake modules
-│
-└── <platform>/                                   # windows | linux | apple | freebsd | android
-    └── <target-triple>/                          # e.g. x86_64-pc-windows-msvc, aarch64-unknown-linux-gnu
-        │
-        ├── distro/                               # Isolated immutable package stores (clean folder names)
-        │   ├── neo/                              # Neo unified distro: nbuild, toksi, companion tools
-        │   ├── cmake/
-        │   ├── ninja/
-        │   ├── llvm/
-        │   └── zlib/
-        │
-        ├── bin/, include/, lib/, share/          # Target Triple Root GNU Sysroot (Compilers, SDKs)
-        └── usr/                                  # Target Triple User Sysroot Layer (Libraries, Headers)
-            ├── bin/
-            ├── include/
-            ├── lib/
-            └── share/
+|
+|-- usr/                                          # Host active runtime prefix ($TOOLCHAINS_DIR/usr/bin in Host PATH)
+|   |-- bin/                                      # Symlinks: host-compatible distro/*/bin/* + DLLs
+|   |-- include/                                  # Symlinks: host headers
+|   |-- lib/                                      # Symlinks: host libraries
+|   `-- share/                                    # Symlinks: host pkgconfig (.pc), cmake modules
+|
+`-- <platform>/                                   # windows | linux | apple | freebsd | android
+    `-- <target-triple>/                          # e.g. x86_64-pc-windows-msvc, aarch64-unknown-linux-gnu
+        |
+        |-- distro/                               # Isolated immutable package stores (clean folder names)
+        |   |-- neo/                              # Neo unified distro: nbuild, toksi, companion tools
+        |   |-- cmake/
+        |   |-- ninja/
+        |   |-- llvm/
+        |   `-- zlib/
+        |
+        |-- bin/, include/, lib/, share/          # Target Triple Root GNU Sysroot (Compilers, SDKs)
+        `-- usr/                                  # Target Triple User Sysroot Layer (Libraries, Headers)
+            |-- bin/
+            |-- include/
+            |-- lib/
+            `-- share/
 ```
 
 ---

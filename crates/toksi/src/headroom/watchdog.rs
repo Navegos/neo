@@ -230,7 +230,7 @@ pub fn cleanup_supervised_process_after_wait(
         || !proxy_file_matches(&proxy_supervised_file(), supervised_raw)
     {
         return Err(
-            "supervised proxy record changed during watchdog cleanup — refusing to remove replacement record"
+            "supervised proxy record changed during watchdog cleanup \u{2014} refusing to remove replacement record"
                 .into(),
         );
     }

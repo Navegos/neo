@@ -91,9 +91,9 @@ pub fn tool_version_display_line(
     if let Some(info) = info {
         if let (Some(inst), Some(lat)) = (&info.installed, &info.latest) {
             if semver_compare(inst, lat) < 0 {
-                mark = C.yellow("↑");
+                mark = C.yellow("\u{2191}");
                 if upgrade_mode {
-                    suffix = C.yellow(" → upgrade");
+                    suffix = C.yellow(" \u{2192} upgrade");
                 }
             } else {
                 mark = C.green(Sym::CHECK);
@@ -104,7 +104,7 @@ pub fn tool_version_display_line(
         } else if info.installed.is_none() && info.latest.is_some() {
             if upgrade_mode {
                 mark = C.yellow("+");
-                suffix = C.yellow(" → install");
+                suffix = C.yellow(" \u{2192} install");
             }
         } else if upgrade_mode {
             suffix = C.dim(" (latest unknown)");
@@ -231,7 +231,7 @@ pub fn paint_cmd(s: &str) -> String {
     C.bold(&C.cyan(s))
 }
 pub fn paint_arrow() -> String {
-    C.dim("→")
+    C.dim("\u{2192}")
 }
 
 pub fn status_ok(msg: &str) -> String {

@@ -45,16 +45,16 @@ pub fn render_logs_view(f: &mut Frame, area: Rect, app: &App) {
         header_spans.push(Span::raw(" "));
     }
 
-    header_spans.push(Span::raw("│ "));
+    header_spans.push(Span::raw("\u{2502} "));
     header_spans.push(Span::styled("Follow [f]: ", Style::default().fg(Color::Yellow)));
     if app.logs.follow {
-        header_spans.push(Span::styled("● ON (Auto-Scroll)", Style::default().fg(Color::Green)));
+        header_spans.push(Span::styled("\u{25CF} ON (Auto-Scroll)", Style::default().fg(Color::Green)));
     } else {
-        header_spans.push(Span::styled("○ PAUSED", Style::default().fg(Color::DarkGray)));
+        header_spans.push(Span::styled("\u{25CB} PAUSED", Style::default().fg(Color::DarkGray)));
     }
 
-    header_spans.push(Span::raw(" │ "));
-    header_spans.push(Span::styled("Clear [c]  │  Scroll [Up/Down/PgUp/PgDn]", Style::default().fg(Color::DarkGray)));
+    header_spans.push(Span::raw(" \u{2502} "));
+    header_spans.push(Span::styled("Clear [c]  \u{2502}  Scroll [Up/Down/PgUp/PgDn]", Style::default().fg(Color::DarkGray)));
 
     f.render_widget(Paragraph::new(Line::from(header_spans)).block(Block::default().borders(Borders::BOTTOM)), chunks[0]);
 

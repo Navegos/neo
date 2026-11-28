@@ -15,7 +15,7 @@ use crate::icm::store::{compute_summary_hash, IcmStore};
 
 pub fn print_icm_help() {
     println!(
-        "toksi icm — Instant Context Memory (ICM) SQLite FTS5 BM25 knowledge engine\n\n\
+        "toksi icm \u{2014} Instant Context Memory (ICM) SQLite FTS5 BM25 knowledge engine\n\n\
         Usage:\n\
           toksi icm recall <query> [--limit <n>] [--topic <topic>] [--max-tokens <n>]\n\
           toksi icm store <summary> --topic <topic> [--importance <level>] [--excerpt <text>] [--keywords <k1,k2>]\n\

@@ -41,7 +41,7 @@ use super::helpers::{
 use super::mcp_dispatch::{mcp_adapter, mcp_configure, mcp_has, mcp_remove};
 
 pub const CONTEXT_MODE_MIN_NODE: i32 = 22;
-pub const CTX_GEMINI_MARKER: &str = "ctxmode — MANDATORY routing rules";
+pub const CTX_GEMINI_MARKER: &str = "ctxmode \u{2014} MANDATORY routing rules";
 
 pub fn plugin_is_context_mode(entry: &str) -> bool {
     entry == "ctxmode"
@@ -709,7 +709,7 @@ pub fn ctx_unwire(agent: &str, opts: &RunOpts) -> Result<bool, DynError> {
             if let Ok(cwd) = std::env::current_dir() {
                 let dest = cwd.join("GEMINI.md");
                 if let Some(raw) = read_file_safe(dest.to_string_lossy().as_ref())
-                    && (raw.contains(CTX_GEMINI_MARKER) || raw.contains("context-mode — MANDATORY routing rules")) {
+                    && (raw.contains(CTX_GEMINI_MARKER) || raw.contains("context-mode \u{2014} MANDATORY routing rules")) {
                         let _ = fs::remove_file(dest);
                     }
             }

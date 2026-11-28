@@ -11,6 +11,7 @@ pub mod codegraph;
 pub mod contextmode;
 pub mod copilot_transaction;
 pub mod direct_wire;
+pub mod git_engineer;
 pub mod headroom;
 pub mod helpers;
 pub mod ide_plugin_host;

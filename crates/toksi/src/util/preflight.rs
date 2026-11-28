@@ -82,7 +82,7 @@ pub fn node_tools_ready() -> bool {
     }
     if is_wsl() && (is_windows_mount(&npm) || is_windows_mount(&npx)) {
         L.warn(&format!(
-            "Found Windows Node ({}) in WSL — a Linux Node install is needed here.",
+            "Found Windows Node ({}) in WSL \u{2014} a Linux Node install is needed here.",
             npm
         ));
         return false;

@@ -1,38 +1,38 @@
 //! Native port of the cFnPtr synthesizer's EXTRACTION SWEEP (task #5 step 2,
-//! plan §7a.9): raw file text in → collected per-file facts out. The linking
+//! plan Sec.7a.9): raw file text in -> collected per-file facts out. The linking
 //! stages, gates, and every registration/dispatch decision stay TS-side; this
 //! module only reproduces, bug-for-bug, what the JS sweep computes per file in
 //! `src/resolution/c-fnptr-synthesizer.ts`:
 //!
-//!   • `stripCommentsForRegex(text, 'c')` — the C-style comment/string state
+//!   - `stripCommentsForRegex(text, 'c')` --- the C-style comment/string state
 //!     machine (comments blanked to spaces, string interiors skipped, backtick
-//!     treated as a multi-line string delimiter — quirks and all);
-//!   • the typedef scans (fn-pointer + fn-type forms);
-//!   • struct-node field declarations (structural parse; classification stays
+//!     treated as a multi-line string delimiter --- quirks and all);
+//!   - the typedef scans (fn-pointer + fn-type forms);
+//!   - struct-node field declarations (structural parse; classification stays
 //!     TS-side where the complete typedef sets live);
-//!   • the survival-filter scans (inline structs, initializers, bare arrays,
+//!   - the survival-filter scans (inline structs, initializers, bare arrays,
 //!     alias-shaped object macros, field-assign pairs, dispatch fields, array
 //!     dispatch names);
-//!   • the raw-text `#include "..."` capture (path resolution stays TS-side —
+//!   - the raw-text `#include "..."` capture (path resolution stays TS-side ---
 //!     it needs the filesystem).
 //!
 //! Parity discipline: the JS side runs these as JavaScript REGEXES, so every
 //! scanner here is a hand-rolled byte machine replicating THAT engine's
 //! semantics, not idiomatic Rust regex:
-//!   • JS `\w`/`\b` are ASCII (non-ASCII chars are non-word) — byte checks
+//!   - JS `\w`/`\b` are ASCII (non-ASCII chars are non-word) --- byte checks
 //!     against `[A-Za-z0-9_]` reproduce them exactly, because UTF-8
 //!     continuation bytes are non-ASCII and therefore non-word on both sides.
-//!   • JS `\s` is the UNICODE whitespace class (NBSP, U+2000-200A, U+FEFF, …)
-//!     — `jsws_len` decodes exactly that set from UTF-8.
-//!   • Backtracking is reproduced where it is observable (INIT/ARRAY modifier
+//!   - JS `\s` is the UNICODE whitespace class (NBSP, U+2000-200A, U+FEFF, ...)
+//!     --- `jsws_len` decodes exactly that set from UTF-8.
+//!   - Backtracking is reproduced where it is observable (INIT/ARRAY modifier
 //!     and `struct` keyword ambiguity, DISPATCH's greedy segment loop,
 //!     optional groups) and elided only where analysis shows no input can
 //!     distinguish greedy from backtracked (documented per scanner).
-//!   • `lastIndex` advancement (resume after each match, +1 on failure) is
+//!   - `lastIndex` advancement (resume after each match, +1 on failure) is
 //!     reproduced so overlapping-match selection is identical.
 //!
 //! The stripper blanks per UTF-16 code unit (see `strip_c`), so its output
-//! equals the JS stripper's output EXACTLY as a string — every scanner here
+//! equals the JS stripper's output EXACTLY as a string --- every scanner here
 //! runs over the identical character stream the JS regexes see, and the strip
 //! differential oracle test pins that equality directly. The record-level
 //! differential suite (JS sweep vs this sweep over fixtures and whole repos)
@@ -45,7 +45,7 @@ pub struct StructExtent {
     pub end_line: u32,
 }
 
-/// A structurally-parsed struct field — mirror of the TS `RawFieldDecl`
+/// A structurally-parsed struct field --- mirror of the TS `RawFieldDecl`
 /// (`name: null` is represented as an empty string; the TS side treats them
 /// identically everywhere).
 pub struct RawField {
@@ -58,7 +58,7 @@ pub struct RawField {
 pub struct StructFields {
     pub id: String,
     /// False when the body never parsed (no `{`, unbalanced braces, or a
-    /// falsy start line) — the TS side then records nothing for this node,
+    /// falsy start line) --- the TS side then records nothing for this node,
     /// exactly like the JS sweep.
     pub parsed: bool,
     pub fields: Vec<RawField>,
@@ -80,12 +80,12 @@ pub struct FileFacts {
     pub d_pairs: Vec<String>,
     pub dispatch_fields: Vec<String>,
     pub array_dispatch_names: Vec<String>,
-    /// Raw `#include "…"` captures, in source order, NOT deduplicated —
+    /// Raw `#include "..."` captures, in source order, NOT deduplicated ---
     /// extension filtering and path resolution happen TS-side.
     pub includes: Vec<String>,
 }
 
-/// Mirror of the TS `C_TYPE_KEYWORDS` set — keep in exact sync.
+/// Mirror of the TS `C_TYPE_KEYWORDS` set --- keep in exact sync.
 const C_TYPE_KEYWORDS: [&[u8]; 17] = [
     b"void", b"int", b"char", b"short", b"long", b"unsigned", b"signed", b"float", b"double",
     b"const", b"struct", b"union", b"enum", b"static", b"volatile", b"register", b"inline",
@@ -108,8 +108,8 @@ fn is_word_at(s: &[u8], i: usize) -> bool {
 }
 
 /// Byte length of the JS `\s` character starting at `i`, or 0 when `s[i]`
-/// doesn't start one. JS \s = [\t\n\v\f\r    -
-///    　﻿].
+/// doesn't start one. JS \s = [\t\n\v\f\r  ??-
+/// ?????].
 #[inline]
 fn jsws_len(s: &[u8], i: usize) -> usize {
     let Some(&b0) = s.get(i) else { return 0 };
@@ -198,14 +198,14 @@ fn find_word(s: &[u8], word: &[u8], mut from: usize) -> Option<usize> {
 
 /// Port of `stripCStyle(src, /*allowSingleQuoteStrings*/ false)`:
 /// `/* */` and `//` comments blanked to spaces (newlines preserved), `"` and
-/// backtick string interiors skipped verbatim (backtick spans lines — the JS
+/// backtick string interiors skipped verbatim (backtick spans lines --- the JS
 /// helper treats it as a template literal even for C), `'` NOT special.
 ///
 /// Blanking is per UTF-16 CODE UNIT (one space per BMP char, two per astral
-/// char), so the result equals the JS stripper's output EXACTLY as a string —
+/// char), so the result equals the JS stripper's output EXACTLY as a string ---
 /// the scanners downstream see the identical character stream the JS regexes
 /// see, and the strip differential oracle pins byte equality directly.
-/// (Comment boundaries — `/*`, `*/`, `//`, quotes, `\n` — are all ASCII, so
+/// (Comment boundaries --- `/*`, `*/`, `//`, quotes, `\n` --- are all ASCII, so
 /// the state machine's byte positions always land on char boundaries.)
 pub fn strip_c(src: &[u8]) -> Vec<u8> {
     let n = src.len();
@@ -267,7 +267,7 @@ pub fn strip_c(src: &[u8]) -> Vec<u8> {
 }
 
 /// One space per UTF-16 code unit (`\n` preserved): ASCII and 2-3-byte chars
-/// are one unit, 4-byte (astral) chars are a surrogate pair — two units.
+/// are one unit, 4-byte (astral) chars are a surrogate pair \u{2014} two units.
 fn emit_blank(out: &mut Vec<u8>, region: &[u8]) {
     let mut i = 0;
     while i < region.len() {
@@ -280,7 +280,7 @@ fn emit_blank(out: &mut Vec<u8>, region: &[u8]) {
         let len = if b < 0x80 {
             1
         } else if b < 0xC0 {
-            1 // continuation byte at region start — invalid UTF-8; count singly
+            1 // continuation byte at region start \u{2014} invalid UTF-8; count singly
         } else if b < 0xE0 {
             2
         } else if b < 0xF0 {
@@ -301,7 +301,7 @@ fn emit_blank(out: &mut Vec<u8>, region: &[u8]) {
 /// `\(\s*(?:\w+\s+)*\*\s*(\w+)\s*\)\s*\(` matched at `open` (which must hold
 /// `(`). Returns (name_range, end_after_second_paren). The `(?:\w+\s+)*`
 /// group is greedy without backtracking: giving back an iteration repositions
-/// `\*` onto a word char, which can never match, so greedy ≡ backtracked.
+/// `\*` onto a word char, which can never match, so greedy \u{2261} backtracked.
 fn fnptr_paren_tail(s: &[u8], open: usize) -> Option<((usize, usize), usize)> {
     let mut i = skip_jsws(s, open + 1);
     loop {
@@ -311,7 +311,7 @@ fn fnptr_paren_tail(s: &[u8], open: usize) -> Option<((usize, usize), usize)> {
         let we = word_end(s, i);
         let wse = skip_jsws(s, we);
         if wse == we {
-            break; // \w+ not followed by \s+ — the iteration fails, word not consumed
+            break; // \w+ not followed by \s+ \u{2014} the iteration fails, word not consumed
         }
         i = wse;
     }
@@ -334,7 +334,7 @@ fn fnptr_paren_tail(s: &[u8], open: usize) -> Option<((usize, usize), usize)> {
     Some((name, i + 1))
 }
 
-/// `\s*\)?\s*\(` at `i` → position after the `(`. The optional `)` needs no
+/// `\s*\)?\s*\(` at `i` \u{2192} position after the `(`. The optional `)` needs no
 /// backtracking: retrying without a consumed `)` lands `\(` on that `)`.
 fn close_call_tail(s: &[u8], i: usize) -> Option<usize> {
     let mut j = skip_jsws(s, i);
@@ -421,7 +421,7 @@ fn scan_fntype_typedefs(s: &[u8], out: &mut Vec<String>) {
 
 /// INLINE_STRUCT_RE (/\bstruct\s+(\w+)\s*\{/g), sweep flavor: NO cursor jump
 /// (the filter needs a superset of the registration pass's jump-scan), each
-/// valid candidate (balanced braces + the `^\s*(\w+)…` var check) contributes
+/// valid candidate (balanced braces + the `^\s*(\w+)\u{2026}` var check) contributes
 /// its tag and a structural field summary.
 struct InlineScan {
     ptr: bool,
@@ -458,7 +458,7 @@ fn scan_inline_structs(s: &[u8]) -> InlineScan {
         }
         last = open + 1; // lastIndex = end of match (after `{`)
         let Some(close) = match_brace(s, open) else { continue };
-        // vm: /^\s*(\w+)…/ on the text after `}` — only vm[1] matters here.
+        // vm: /^\s*(\w+)\u{2026}/ on the text after `}` \u{2014} only vm[1] matters here.
         let v = skip_jsws(s, close + 1);
         if !is_word_at(s, v) {
             continue;
@@ -527,7 +527,7 @@ fn modifier_positions(s: &[u8], start: usize) -> Vec<usize> {
     }
 }
 
-/// `\[[^\]]*\]` at `i` (the INIT/ARRAY declarator form — the class admits
+/// `\[[^\]]*\]` at `i` (the INIT/ARRAY declarator form \u{2014} the class admits
 /// newlines): position after the FIRST `]`, or None.
 fn bracket_span(s: &[u8], i: usize) -> Option<usize> {
     if s.get(i) != Some(&b'[') {
@@ -577,7 +577,7 @@ where
 /// INIT_RE body after the anchor:
 /// `\s*(?:MOD\s+)*(?:struct\s+)?(\w+)\s+(\w+)\s*(\[[^\]]*\])?\s*=\s*\{`
 /// Backtracks: modifier count (desc), `struct` with/without, bracket
-/// with/without — exactly the observable dimensions of the JS engine.
+/// with/without \u{2014} exactly the observable dimensions of the JS engine.
 fn init_body(s: &[u8], p: usize) -> Option<(String, usize)> {
     let i = skip_jsws(s, p);
     let mods = modifier_positions(s, i);
@@ -603,7 +603,7 @@ fn init_body(s: &[u8], p: usize) -> Option<(String, usize)> {
             let te = word_end(s, q);
             let w = skip_jsws(s, te);
             if w == te {
-                continue; // \s+ needs ≥1
+                continue; // \s+ needs \u{2265}1
             }
             if !is_word_at(s, w) {
                 continue;
@@ -785,7 +785,7 @@ fn alias_line(line: &[u8]) -> Option<&[u8]> {
 
 /// FIELD_ASSIGN_RE: /(\w+)\s*(?:->|\.)\s*(\w+)\s*=\s*(\w+)\s*(?:->|\.)\s*(\w+)/g
 /// Pairs collected as `lfield\0rfield`. Every byte position is a candidate
-/// start (JS advances one unit on failure — suffix starts included); matches
+/// start (JS advances one unit on failure \u{2014} suffix starts included); matches
 /// resume at their end.
 fn scan_field_assign(s: &[u8], out: &mut Vec<String>) {
     let mut pos = 0usize;
@@ -848,7 +848,7 @@ fn field_assign_at(s: &[u8], p: usize) -> Option<(Range, Range, usize)> {
 
 /// DISPATCH_RE: /((?:\w+(?:\s*\[[^\][]*\])?\s*(?:->|\.)\s*)+)(\w+)\s*\)?\s*\(/g
 /// The `+` loop is consumed greedily, then the field tail is tried at each
-/// segment count k descending — the JS engine's observable backtracking. The
+/// segment count k descending \u{2014} the JS engine's observable backtracking. The
 /// per-segment optional subscript needs no cross-product: the with/without
 /// parses diverge at the arrow and at most one can complete a segment.
 fn scan_dispatch(s: &[u8], out: &mut Vec<String>) {
@@ -895,7 +895,7 @@ fn scan_dispatch(s: &[u8], out: &mut Vec<String>) {
     }
 }
 
-/// `\[[^\][]*\]` at `i` (the DISPATCH subscript form — no nested brackets):
+/// `\[[^\][]*\]` at `i` (the DISPATCH subscript form \u{2014} no nested brackets):
 /// position after `]`, or None.
 fn subscript_span(s: &[u8], i: usize) -> Option<usize> {
     if s.get(i) != Some(&b'[') {
@@ -912,7 +912,7 @@ fn subscript_span(s: &[u8], i: usize) -> Option<usize> {
     }
 }
 
-/// `\s*(?:->|\.)\s*` at `i` → position after.
+/// `\s*(?:->|\.)\s*` at `i` \u{2192} position after.
 #[inline]
 fn arrow_tail(s: &[u8], i: usize) -> Option<usize> {
     let a = arrow_at(s, skip_jsws(s, i))?;
@@ -1033,7 +1033,7 @@ fn jsws_trim(s: &[u8], mut a: usize, mut b: usize) -> (usize, usize) {
     (a, b)
 }
 
-/// /(\w+)\s+\**\s*(\w+)\s*$/ — leftmost match whose tail reaches the end.
+/// /(\w+)\s+\**\s*(\w+)\s*$/ \u{2014} leftmost match whose tail reaches the end.
 /// Deterministic per start (greedy words/ws cannot backtrack usefully);
 /// candidate starts advance one byte at a time like the JS engine.
 fn first_typed(part: &[u8]) -> Option<(Range, Range)> {
@@ -1081,7 +1081,7 @@ fn fnptr_decl(part: &[u8]) -> Option<Range> {
     None
 }
 
-/// Port of `parseStructFieldsRaw` — structure only, classification TS-side.
+/// Port of `parseStructFieldsRaw` \u{2014} structure only, classification TS-side.
 pub fn parse_struct_fields_raw(inner: &[u8]) -> Vec<RawField> {
     let mut fields = Vec::new();
     let mut idx: u32 = 0;
@@ -1193,7 +1193,7 @@ pub fn scan_file(raw: &str, structs: &[StructExtent]) -> FileFacts {
         includes: Vec::new(),
     };
 
-    // Typedefs (gated like the JS sweep — purely a fast path, the scans find
+    // Typedefs (gated like the JS sweep \u{2014} purely a fast path, the scans find
     // nothing without the substring anyway).
     if contains_bytes(s, b"typedef") {
         scan_fnptr_typedefs(s, &mut facts.fn_ptr_typedefs);
@@ -1205,9 +1205,9 @@ pub fn scan_file(raw: &str, structs: &[StructExtent]) -> FileFacts {
         let lines = line_starts(s);
         for st in structs {
             let mut sf = StructFields { id: st.id.clone(), parsed: false, fields: Vec::new() };
-            // sliceLinesPre: falsy startLine → '' (never parses). end_line
+            // sliceLinesPre: falsy startLine \u{2192} '' (never parses). end_line
             // arrives with the TS side's `?? startLine` already applied; a
-            // slice whose end ≤ start is empty, exactly like Array.slice.
+            // slice whose end \u{2264} start is empty, exactly like Array.slice.
             if st.start_line >= 1 {
                 let a = (st.start_line - 1) as usize;
                 let b = st.end_line as usize;
@@ -1290,7 +1290,7 @@ mod tests {
     #[test]
     fn init_modifier_backtrack() {
         // `static x = {` must match with type token `static` (the JS engine
-        // backtracks the modifier loop) — harmless downstream, but collected.
+        // backtracks the modifier loop) --- harmless downstream, but collected.
         let f = facts("; static x = {1};\n; static struct cmd t[] = { {0} };");
         assert!(f.init_tokens.contains(&"static".to_string()));
         assert!(f.init_tokens.contains(&"cmd".to_string()));

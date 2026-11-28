@@ -5,7 +5,7 @@
 // created: 2026-10-28
 // lastModified: 2026-11-13
 
-//! getPrecedingDocstring / cleanCommentMarkers — faithful port of
+//! getPrecedingDocstring / cleanCommentMarkers --- faithful port of
 //! src/extraction/tree-sitter-helpers.ts (#780 wrapper-climb semantics).
 
 use std::sync::OnceLock;
@@ -72,7 +72,7 @@ fn cleaners() -> &'static Cleaners {
 /// JS multiline `^` anchors after \n, \r, U+2028, U+2029; the regex crate's
 /// `(?m)^` anchors after `\n` only. On CRLF content the JS engine finds a line
 /// start after the `\r`, so a greedy leading `\s*` (the block-continuation
-/// rule) consumes the `\n` and leaves the bare `\r` in the docstring —
+/// rule) consumes the `\n` and leaves the bare `\r` in the docstring ---
 /// byte-parity on CRLF checkouts (every Windows autocrlf clone) depends on
 /// reproducing exactly that.
 fn is_js_line_terminator(ch: char) -> bool {
@@ -81,7 +81,7 @@ fn is_js_line_terminator(ch: char) -> bool {
 
 /// JS-semantics `str.replace(/^<pat>/gm, "")`: try the \A-anchored `pat` at
 /// position 0 and after every JS line terminator, left to right, resuming
-/// after each match's end — a faithful /g replace. (Remaining known
+/// after each match's end --- a faithful /g replace. (Remaining known
 /// divergence: JS `\s` includes U+FEFF, Rust's does not; an embedded BOM
 /// inside a comment is accepted as unreachable.)
 fn js_multiline_strip(s: &str, pat: &super::buffers::SafeRegex) -> String {
@@ -110,7 +110,7 @@ fn js_multiline_strip(s: &str, pat: &super::buffers::SafeRegex) -> String {
     out
 }
 
-/// cleanCommentMarkers — strip comment syntax, keep the prose.
+/// cleanCommentMarkers --- strip comment syntax, keep the prose.
 pub fn clean_comment_markers(comment: &str) -> String {
     let c = cleaners();
     let mut s = comment.trim().to_string();
@@ -135,7 +135,7 @@ pub fn clean_comment_markers(comment: &str) -> String {
     s.trim().to_string()
 }
 
-/// getPrecedingDocstring — collect the comment run immediately preceding the
+/// getPrecedingDocstring --- collect the comment run immediately preceding the
 /// node (climbing out of declaration wrappers first), cleaned and joined.
 /// Returns None when there is no preceding comment (a PRESENT-but-empty
 /// docstring after cleaning still returns Some(""), matching the TS helper).
@@ -143,9 +143,9 @@ pub fn preceding_docstring(node: Node, src: &str) -> Option<String> {
     preceding_docstring_stepping_over(node, src, &[])
 }
 
-/// getPrecedingDocstring's `stepOver` — sibling kinds that may stand between
+/// getPrecedingDocstring's `stepOver` --- sibling kinds that may stand between
 /// the declaration and its comments without ending the run (Dart's
-/// `annotation`: `/// Builds it.` `@override` `Widget build(…)`). They are not
+/// `annotation`: `/// Builds it.` `@override` `Widget build(...)`). They are not
 /// part of the docstring; the comments on either side of one still join.
 pub fn preceding_docstring_stepping_over(
     node: Node,
@@ -250,7 +250,7 @@ fn preceding_docstring_with(
     )
 }
 
-/// isDirective (tree-sitter-helpers.ts) — a comment directive Go tools read,
+/// isDirective (tree-sitter-helpers.ts) --- a comment directive Go tools read,
 /// which go doc leaves out of a doc comment's text (go/ast's isDirective): a
 /// `//` comment with no space after the slashes that is `//line `, `//extern `
 /// or `//export ` followed by text, or that opens with a lowercase word, a
@@ -268,7 +268,7 @@ fn is_directive(comment: &str) -> bool {
     word > 0 && bytes.get(word) == Some(&b':') && bytes.get(word + 1).is_some_and(word_char)
 }
 
-/// followsCodeOnItsLine (tree-sitter-helpers.ts) — whether code comes before
+/// followsCodeOnItsLine (tree-sitter-helpers.ts) --- whether code comes before
 /// `node` on the line it starts on.
 fn follows_code_on_its_line(node: Node, src: &str) -> bool {
     let before = src[..node.start_byte()].trim_end_matches([' ', '\t']);
@@ -292,7 +292,7 @@ mod tests {
     /// CRLF parity with the JS reference: multiline `^` matches after `\r`,
     /// so the block-continuation `\s*` eats the `\n` and the bare `\r`
     /// survives in the cleaned docstring (pinned against the wasm extractor
-    /// on a CRLF checkout — the Windows autocrlf shape).
+    /// on a CRLF checkout --- the Windows autocrlf shape).
     #[test]
     fn crlf_matches_js_reference() {
         assert_eq!(

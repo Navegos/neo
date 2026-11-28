@@ -2597,7 +2597,7 @@ Requirements:
 
 ### Prompt: Phase 22.1 --- `<toksi-siagent>` Chat Double-Keystroke, HTTP 502 Routing, Rich Editor, Turn States & Full Git Engineer
 ```text
-Status: [DEEP-RESEARCH-DONE] [PLAN-DONE] [PLAN-UNIMPLEMENTED] [SOURCE-CODE-NOT-IMPLEMENTED]
+Status: [DEEP-RESEARCH-DONE] [PLAN-DONE] [PLAN-IMPLEMENTED] [PLAN-FIXED] [SOURCE-CODE-IMPLEMENTED-AND-FULLY-COMPLETE]
 Read ALL 16 canonical files (RESEARCHPLAN.md, CONSOLIDATION_PLAN.md, PLAN.md, README.md, .toksi/projectmem/{plan.md,PROJECT_MAP.md,summary.md}, all 6 research files + router TOML, agents/rules/ascii-only.md, INDEX_AND_EXECUTION_GUIDE.md) and .agents/brain/PHASE_22_1_SIAGENT_CHAT_FIXES_502_ROUTING_AND_GIT_ENGINEER.md first.
 
 Execute Phase 22.1: Fix `<toksi-siagent>` Chat Input, Gateway HTTP 502, Rich Text/Code Editor, Turn States, Full Git Engineer & All `<deep-research>` Slash Commands.
@@ -2616,7 +2616,7 @@ Requirements:
 
 ### Prompt: Phase 22.2 --- `r3bl-open-core/tui` Migration (`chat|gain|top|tui`), `winit`-Style Key Capture & Mouse Hover
 ```text
-Status: [DEEP-RESEARCH-DONE] [PLAN-DONE] [PLAN-UNIMPLEMENTED] [SOURCE-CODE-NOT-IMPLEMENTED]
+Status: [DEEP-RESEARCH-DONE] [PLAN-DONE] [PLAN-IMPLEMENTED] [PLAN-FIXED] [SOURCE-CODE-IMPLEMENTED-AND-FULLY-COMPLETE]
 Read ALL 16 canonical files and .agents/brain/PHASE_22_2_R3BL_OPEN_CORE_TUI_MIGRATION_AND_MOUSE_HOVER.md first.
 
 Execute Phase 22.2: Migrate ALL Toksi Terminal UIs (`chat`, `gain`, `top`, `tui`) from `ratatui` to `r3bl-open-core/tui` (`r3bl_tui`) with OS Press-Capture & Full Mouse Hover.
@@ -2636,7 +2636,7 @@ Requirements:
 
 ### Prompt: Phase 22.3 --- Git `.git/config` Auto-Detection (No `neo_dir`), `<neo>/agents/rules` & Non-Destructive Prompt Router
 ```text
-Status: [DEEP-RESEARCH-DONE] [PLAN-DONE] [PLAN-UNIMPLEMENTED] [SOURCE-CODE-NOT-IMPLEMENTED]
+Status: [DEEP-RESEARCH-DONE] [PLAN-DONE] [PLAN-IMPLEMENTED] [PLAN-FIXED] [SOURCE-CODE-IMPLEMENTED-AND-FULLY-COMPLETE]
 Read ALL 16 canonical files and .agents/brain/PHASE_22_3_GIT_AUTO_DETECT_AGENTS_RULES_AND_PROMPT_ROUTER.md first.
 
 Execute Phase 22.3: Implement `.git/config` URL Auto-Detection (Eliminating `neo_dir`), Relocate `<neo>/agents/rules` -> `<neo>/agents/rules`, & Enforce Non-Destructive `<agent>.md` Prompt Architecture.
@@ -2657,7 +2657,7 @@ Requirements:
 
 ### Prompt: Phase 22.4 --- Strict Pure 7-Bit ASCII Policy & `MojibakeLab`/`python-ftfy` Auto-Healer
 ```text
-Status: [DEEP-RESEARCH-DONE] [PLAN-DONE] [PLAN-UNIMPLEMENTED] [SOURCE-CODE-NOT-IMPLEMENTED]
+Status: [DEEP-RESEARCH-DONE] [PLAN-DONE] [PLAN-IMPLEMENTED] [PLAN-FIXED] [SOURCE-CODE-IMPLEMENTED-AND-FULLY-COMPLETE]
 Read ALL 16 canonical files (especially `agents/rules/ascii-only.md`) and .agents/brain/PHASE_22_4_PURE_ASCII_MOJIBAKE_FTFY_HEALER_AND_SOURCE_REMEDIATION.md first.
 
 Execute Phase 22.4: Port `MojibakeLab` & `python-ftfy` into Pure Rust (`toksi heal-encoding`) & Remediate All Non-ASCII Source Files in `crates/toksi/src/`.
@@ -2676,7 +2676,7 @@ Requirements:
 
 ### Prompt: Phase 22.5 --- Separate Single-Port Services, Copilot `:8787` Consolidation, Plugins, DB/TOML BYOK & `502` Vaults
 ```text
-Status: [DEEP-RESEARCH-DONE] [PLAN-DONE] [PLAN-UNIMPLEMENTED] [SOURCE-CODE-NOT-IMPLEMENTED]
+Status: [DEEP-RESEARCH-DONE] [PLAN-DONE] [PLAN-IMPLEMENTED] [PLAN-FIXED] [SOURCE-CODE-IMPLEMENTED-AND-FULLY-COMPLETE]
 Read ALL 16 canonical files and .agents/brain/PHASE_22_5_SEPARATE_SERVICES_PLUGINS_STANDARDS_AND_502_VAULTS.md first.
 
 Execute Phase 22.5: Enforce Unique Dedicated Ports per Service, Consolidate Copilot `:8789`/`:8790` onto `:8787`, Expand Plugins/SAST/BYOK Parity & Bump Vault Count to `502`.
@@ -2696,7 +2696,7 @@ Requirements:
 
 ### Prompt: Phase 22.6 --- Wave 22 Integration Verification, 12-State Audit & 61-File Master Synchronization
 ```text
-Status: [DEEP-RESEARCH-DONE] [PLAN-DONE] [PLAN-UNIMPLEMENTED] [SOURCE-CODE-NOT-IMPLEMENTED]
+Status: [DEEP-RESEARCH-DONE] [PLAN-DONE] [PLAN-IMPLEMENTED] [PLAN-FIXED] [SOURCE-CODE-IMPLEMENTED-AND-FULLY-COMPLETE]
 Read ALL 16 canonical files and .agents/brain/PHASE_22_6_WAVE22_VERIFICATION_12STATE_AUDIT_AND_61FILE_SYNC.md first.
 
 Execute Phase 22.6: Full Wave 22 Verification Suite, Pure-ASCII Gate, `.toksi/test-baseline.json` Refresh & 61-File 12-State Master Synchronization.

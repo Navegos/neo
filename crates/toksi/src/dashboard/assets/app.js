@@ -654,7 +654,7 @@ found 0 vulnerabilities`,
             Upstream Callers (${report.upstream_callers ? report.upstream_callers.length : 0})
           </div>
           <ul style="list-style: none; font-size: 0.75rem; font-family: var(--font-mono);">
-            ${(report.upstream_callers || []).map(c => `<li>• ${c.name} (${c.file})</li>`).join('') || '<li style="color: var(--text-muted);">None</li>'}
+            ${(report.upstream_callers || []).map(c => `<li>- ${c.name} (${c.file})</li>`).join('') || '<li style="color: var(--text-muted);">None</li>'}
           </ul>
         </div>
 
@@ -663,7 +663,7 @@ found 0 vulnerabilities`,
             Downstream Callees (${report.downstream_callees ? report.downstream_callees.length : 0})
           </div>
           <ul style="list-style: none; font-size: 0.75rem; font-family: var(--font-mono);">
-            ${(report.downstream_callees || []).map(c => `<li>• ${c.name} (${c.file})</li>`).join('') || '<li style="color: var(--text-muted);">None</li>'}
+            ${(report.downstream_callees || []).map(c => `<li>- ${c.name} (${c.file})</li>`).join('') || '<li style="color: var(--text-muted);">None</li>'}
           </ul>
         </div>
       </div>
@@ -1069,7 +1069,7 @@ found 0 vulnerabilities`,
       if (res.ok) {
         const data = await res.json();
         const resDiv = document.getElementById('db-action-result');
-        if (resDiv) resDiv.textContent = `✓ Backup created at: ${data.backup_path}`;
+        if (resDiv) resDiv.textContent = `[DONE] Backup created at: ${data.backup_path}`;
         this.showToast('SQLite backup completed', 'success');
       }
     } catch (e) {

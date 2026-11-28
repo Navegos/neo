@@ -87,8 +87,8 @@ fn test_wave19_4_to_19_6_hygiene_si_stack_and_training_plane() {
     let clean = audit_neo_skills_hygiene(root, true, true).expect("hygiene audit");
     assert_eq!(clean.pruned_skills, vec!["foreign-temp"]);
 
-    // 19.5 495 vaults (Wave 21 reconciled from 493) + ANP/QUIC + Workforce + OpenSpec + ATR + ModelSpec + PMAT + FunesRecall
-    assert_eq!(CONSOLIDATED_VAULT_COUNT, 495);
+    // 19.5 502 vaults (Wave 22 promoted from 495) + ANP/QUIC + Workforce + OpenSpec + ATR + ModelSpec + PMAT + FunesRecall
+    assert_eq!(CONSOLIDATED_VAULT_COUNT, 502);
     assert_eq!("anp".parse::<ProtocolKind>().ok(), Some(ProtocolKind::Anp));
     assert_eq!("quic".parse::<ProtocolKind>().ok(), Some(ProtocolKind::Quic));
 

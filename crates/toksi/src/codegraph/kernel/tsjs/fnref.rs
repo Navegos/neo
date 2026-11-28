@@ -5,14 +5,14 @@
 // created: 2026-10-28
 // lastModified: 2026-10-31
 
-//! Function-as-value capture (#756) — the TS/JS slice of
+//! Function-as-value capture (#756) --- the TS/JS slice of
 //! src/extraction/function-ref.ts (TS_JS_SPEC): container dispatch, value
 //! normalization, and the `this.member` special form. The flush-time gate
 //! lives in the walker (it needs the file's nodes and import refs).
 
 use tree_sitter::Node;
 
-/// CaptureMode (function-ref.ts) — gate policy keys on it.
+/// CaptureMode (function-ref.ts) --- gate policy keys on it.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
     Args,
@@ -38,7 +38,7 @@ fn stoplisted(name: &str) -> bool {
     )
 }
 
-/// TS_JS_SPEC.dispatch: container node type → capture mode.
+/// TS_JS_SPEC.dispatch: container node type -> capture mode.
 pub fn dispatch(kind: &str) -> Option<Mode> {
     match kind {
         "arguments" => Some(Mode::Args),
@@ -69,8 +69,8 @@ pub fn capture(container: Node, mode: Mode, src: &str) -> Vec<(Candidate, Mode)>
         }
         Mode::Rhs => {
             if let Some(rhs) = container.child_by_field_name("right") {
-                // Param-storage skip: `this.status = status` — LHS's trailing
-                // identifier equals the RHS text ⇒ a stored local/parameter.
+                // Param-storage skip: `this.status = status` --- LHS's trailing
+                // identifier equals the RHS text => a stored local/parameter.
                 let lhs_text = container
                     .child_by_field_name("left")
                     .map(|l| &src[l.byte_range()])

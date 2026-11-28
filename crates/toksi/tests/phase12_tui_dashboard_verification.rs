@@ -331,7 +331,7 @@ fn test_phase12_prometheus_telemetry_and_metrics_endpoint() {
     assert_eq!(record.overhead.total_micros(), 590);
     assert!(record.upstream_seconds() >= 0.19);
 
-    // 3. Collector & Hot Path Latency (< 10 µs)
+    // 3. Collector & Hot Path Latency (< 10 us)
     let collector = MetricsCollector::new();
     let start = std::time::Instant::now();
     for _ in 0..100 {
@@ -343,7 +343,7 @@ fn test_phase12_prometheus_telemetry_and_metrics_endpoint() {
     let per_op = elapsed / 100;
     assert!(
         per_op < Duration::from_micros(10),
-        "Hot-path metrics recording exceeded 10 µs: {:?}",
+        "Hot-path metrics recording exceeded 10 \u{00B5}s: {:?}",
         per_op
     );
 

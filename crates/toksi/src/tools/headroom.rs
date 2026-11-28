@@ -183,10 +183,10 @@ pub fn headroom_unwire(agent: &str, opts: &RunOpts) -> Result<bool, DynError> {
         return Ok(false);
     }
     if !remove_proxy_agent(agent) {
-        return Err(format!("{} proxy unwire failed — removal did not take effect", agent).into());
+        return Err(format!("{} proxy unwire failed \u{2014} removal did not take effect", agent).into());
     }
     if proxy_agent_wired(agent) {
-        return Err(format!("{} proxy unwire incomplete — managed wiring remains", agent).into());
+        return Err(format!("{} proxy unwire incomplete \u{2014} managed wiring remains", agent).into());
     }
     Ok(true)
 }

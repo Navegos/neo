@@ -181,7 +181,7 @@ pub fn stale_label(item: &StaleEvent) -> String {
 
     let summary_trunc: String = item.summary.chars().take(70).collect();
     format!(
-        "{} [{}] \"{}\" — {}. Confirm, or retire with: toksi mem decision \"...\" --supersedes {}",
+        "{} [{}] \"{}\" \u{2014} {}. Confirm, or retire with: toksi mem decision \"...\" --supersedes {}",
         item.event_type, item.event_id, summary_trunc, reason, item.event_id
     )
 }

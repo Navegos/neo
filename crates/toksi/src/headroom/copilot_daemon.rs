@@ -206,7 +206,7 @@ pub fn start_copilot_proxy() -> Result<(), Box<dyn std::error::Error + Send + Sy
             return Ok(());
         }
         return Err(format!(
-            "port {} held by an unverified process — refusing to attach Copilot proxy",
+            "port {} held by an unverified process \u{2014} refusing to attach Copilot proxy",
             copilot_proxy_port()
         )
         .into());
@@ -214,7 +214,7 @@ pub fn start_copilot_proxy() -> Result<(), Box<dyn std::error::Error + Send + Sy
 
     let bin = resolve_headroom_bin();
     if bin.is_empty() {
-        return Err("headroom binary not found — install headroom first".into());
+        return Err("headroom binary not found \u{2014} install headroom first".into());
     }
 
     let args = copilot_proxy_args();
@@ -295,7 +295,7 @@ pub fn start_copilot_proxy() -> Result<(), Box<dyn std::error::Error + Send + Sy
         &pid_file,
         Some(&identity),
         format!(
-            "copilot proxy did not become ready within {:?} — see {}",
+            "copilot proxy did not become ready within {:?} \u{2014} see {}",
             PROXY_READY_TIMEOUT, log_file
         )
         .into(),
@@ -348,7 +348,7 @@ pub fn rollback_copilot_proxy(
                     }
                     _ => {
                         return format!(
-                            "{}; copilot proxy ownership record changed during rollback — refusing to remove replacement record",
+                            "{}; copilot proxy ownership record changed during rollback \u{2014} refusing to remove replacement record",
                             cause
                         )
                         .into();
@@ -399,7 +399,7 @@ pub fn stop_copilot_proxy() -> Result<(), Box<dyn std::error::Error + Send + Syn
     let Some(raw) = read_file_safe(&pid_file) else {
         if copilot_proxy_running() {
             return Err(
-                "Copilot proxy listener is running without toksi ownership — refusing to stop"
+                "Copilot proxy listener is running without toksi ownership \u{2014} refusing to stop"
                     .into(),
             );
         }
@@ -408,7 +408,7 @@ pub fn stop_copilot_proxy() -> Result<(), Box<dyn std::error::Error + Send + Syn
 
     let Ok(record) = serde_json::from_str::<ProxyOwnership>(&raw) else {
         return Err(format!(
-            "invalid Copilot proxy ownership record {} — refusing to stop",
+            "invalid Copilot proxy ownership record {} \u{2014} refusing to stop",
             pid_file
         )
         .into());
@@ -419,7 +419,7 @@ pub fn stop_copilot_proxy() -> Result<(), Box<dyn std::error::Error + Send + Syn
         || record.start_fingerprint.is_empty()
     {
         return Err(format!(
-            "invalid Copilot proxy ownership record {} — refusing to stop",
+            "invalid Copilot proxy ownership record {} \u{2014} refusing to stop",
             pid_file
         )
         .into());
@@ -432,7 +432,7 @@ pub fn stop_copilot_proxy() -> Result<(), Box<dyn std::error::Error + Send + Syn
         if process_gone(record.pid) {
             if copilot_proxy_live_z(PROXY_PROBE_TIMEOUT) {
                 return Err(format!(
-                    "Copilot proxy pid {} is gone but a healthy listener remains — refusing to remove ownership record",
+                    "Copilot proxy pid {} is gone but a healthy listener remains \u{2014} refusing to remove ownership record",
                     record.pid
                 )
                 .into());
@@ -444,14 +444,14 @@ pub fn stop_copilot_proxy() -> Result<(), Box<dyn std::error::Error + Send + Syn
                 }
                 _ => {
                     return Err(
-                        "Copilot proxy ownership record changed during stale cleanup — refusing to remove replacement record"
+                        "Copilot proxy ownership record changed during stale cleanup \u{2014} refusing to remove replacement record"
                             .into(),
                     );
                 }
             }
         }
         return Err(format!(
-            "Copilot proxy pid {} identity could not be verified — refusing to stop",
+            "Copilot proxy pid {} identity could not be verified \u{2014} refusing to stop",
             record.pid
         )
         .into());
@@ -470,7 +470,7 @@ pub fn stop_copilot_proxy() -> Result<(), Box<dyn std::error::Error + Send + Syn
                 }
                 _ => {
                     return Err(
-                        "Copilot proxy ownership record changed during stop — refusing to remove replacement record"
+                        "Copilot proxy ownership record changed during stop \u{2014} refusing to remove replacement record"
                             .into(),
                     );
                 }
@@ -519,7 +519,7 @@ pub fn start_copilot_cli_proxy() -> Result<(), Box<dyn std::error::Error + Send 
             return Ok(());
         }
         return Err(format!(
-            "port {} held by an unverified process — refusing to attach Copilot CLI proxy",
+            "port {} held by an unverified process \u{2014} refusing to attach Copilot CLI proxy",
             copilot_cli_proxy_port()
         )
         .into());
@@ -527,7 +527,7 @@ pub fn start_copilot_cli_proxy() -> Result<(), Box<dyn std::error::Error + Send 
 
     let bin = resolve_headroom_bin();
     if bin.is_empty() {
-        return Err("headroom binary not found — install headroom first".into());
+        return Err("headroom binary not found \u{2014} install headroom first".into());
     }
 
     let args = copilot_cli_proxy_args();
@@ -608,7 +608,7 @@ pub fn start_copilot_cli_proxy() -> Result<(), Box<dyn std::error::Error + Send 
         &pid_file,
         Some(&identity),
         format!(
-            "copilot cli proxy did not become ready within {:?} — see {}",
+            "copilot cli proxy did not become ready within {:?} \u{2014} see {}",
             PROXY_READY_TIMEOUT, log_file
         )
         .into(),
@@ -623,7 +623,7 @@ pub fn stop_copilot_cli_proxy() -> Result<(), Box<dyn std::error::Error + Send +
     let Some(raw) = read_file_safe(&pid_file) else {
         if copilot_cli_proxy_running() {
             return Err(
-                "Copilot CLI proxy listener is running without toksi ownership — refusing to stop"
+                "Copilot CLI proxy listener is running without toksi ownership \u{2014} refusing to stop"
                     .into(),
             );
         }
@@ -632,7 +632,7 @@ pub fn stop_copilot_cli_proxy() -> Result<(), Box<dyn std::error::Error + Send +
 
     let Ok(record) = serde_json::from_str::<ProxyOwnership>(&raw) else {
         return Err(format!(
-            "invalid Copilot CLI proxy ownership record {} — refusing to stop",
+            "invalid Copilot CLI proxy ownership record {} \u{2014} refusing to stop",
             pid_file
         )
         .into());
@@ -643,7 +643,7 @@ pub fn stop_copilot_cli_proxy() -> Result<(), Box<dyn std::error::Error + Send +
         || record.start_fingerprint.is_empty()
     {
         return Err(format!(
-            "invalid Copilot CLI proxy ownership record {} — refusing to stop",
+            "invalid Copilot CLI proxy ownership record {} \u{2014} refusing to stop",
             pid_file
         )
         .into());
@@ -656,7 +656,7 @@ pub fn stop_copilot_cli_proxy() -> Result<(), Box<dyn std::error::Error + Send +
         if process_gone(record.pid) {
             if copilot_cli_proxy_live_z(PROXY_PROBE_TIMEOUT) {
                 return Err(format!(
-                    "Copilot CLI proxy pid {} is gone but a healthy listener remains — refusing to remove ownership record",
+                    "Copilot CLI proxy pid {} is gone but a healthy listener remains \u{2014} refusing to remove ownership record",
                     record.pid
                 )
                 .into());
@@ -668,14 +668,14 @@ pub fn stop_copilot_cli_proxy() -> Result<(), Box<dyn std::error::Error + Send +
                 }
                 _ => {
                     return Err(
-                        "Copilot CLI proxy ownership record changed during stale cleanup — refusing to remove replacement record"
+                        "Copilot CLI proxy ownership record changed during stale cleanup \u{2014} refusing to remove replacement record"
                             .into(),
                     );
                 }
             }
         }
         return Err(format!(
-            "Copilot CLI proxy pid {} identity could not be verified — refusing to stop",
+            "Copilot CLI proxy pid {} identity could not be verified \u{2014} refusing to stop",
             record.pid
         )
         .into());
@@ -694,7 +694,7 @@ pub fn stop_copilot_cli_proxy() -> Result<(), Box<dyn std::error::Error + Send +
                 }
                 _ => {
                     return Err(
-                        "Copilot CLI proxy ownership record changed during stop — refusing to remove replacement record"
+                        "Copilot CLI proxy ownership record changed during stop \u{2014} refusing to remove replacement record"
                             .into(),
                     );
                 }

@@ -72,9 +72,9 @@ fn test_phase3_filter_rtk_pipeline_and_slicing() {
     assert!(sliced.contains("log line 60"));
 
     // 2. Byte-safe UTF-8 slicing
-    let multi = "Rust🦀Programming⚡Rocks";
-    let prefix = filter::byte_safe_prefix(multi, 8); // 'Rust' (4) + '🦀' (4) = 8 bytes
-    assert_eq!(prefix, "Rust🦀");
+    let multi = "Rust\u{1F980}Programming\u{26A1}Rocks";
+    let prefix = filter::byte_safe_prefix(multi, 8); // 'Rust' (4) + '?' (4) = 8 bytes
+    assert_eq!(prefix, "Rust\u{1F980}");
 
     // 3. RTK sandbox output processing: filter git status output through RTK
     let git_raw = "## main...origin/main\nM  crates/toksi/src/main.rs\n?? new_file.txt\n";

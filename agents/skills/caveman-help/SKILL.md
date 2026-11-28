@@ -14,7 +14,7 @@ One-shot reference card: do not change mode, write flag files, or persist state.
 
 - `caveman` (`/caveman`): answer first, no fluff, every fact kept (default).
 - `ultracave` (`/ultracave`, alias `/caveman ultra`): grammar stripped; fragments; each fact once.
-- `megacave` (`/megacave`, alias `/caveman wenyan`): Classical Chinese 文言文; identifiers verbatim.
+- `megacave` (`/megacave`, alias `/caveman wenyan`): Classical Chinese ???; identifiers verbatim.
 - `/caveman status`: reports active mode without changing it.
 
 ## Companion Skills

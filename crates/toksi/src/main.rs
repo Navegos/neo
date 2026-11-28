@@ -102,7 +102,7 @@ fn help_text() -> String {
     let bd = |s: &str| C.bold(s);
 
     format!(
-        "{title} — 35-Component <toksi-siagent> Runtime, Headroom Proxy & Multi-Protocol AI Gateway\n\
+        "{title} \u{2014} 35-Component <toksi-siagent> Runtime, Headroom Proxy & Multi-Protocol AI Gateway\n\
         {tagline}\n\n\
         {sec_usage}\n\
           {cmd_chat}              Interactive <toksi-siagent> coding CLI (chat|run|exec|swarm)\n\
@@ -139,6 +139,8 @@ fn help_text() -> String {
           {cmd_handoff}           Hybrid Graph-Vector Memory (Cognee/Graphiti/Qdrant/Lance/Letta) & handoffs\n\
           {cmd_rtk}               Execute command with 100+ token-reduction filters and ANSI stripping\n\
           {cmd_rules}             Sync externalized <enforce> Karpathy/Caveman v4/Ponytail guidelines\n\
+          toksi refactor-router   Non-destructive <toksi-siagent> prompt router & mode classifier\n\
+          toksi heal-encoding     Strict 7-bit ASCII, CRLF & mojibake scanner/healer (--check|--apply)\n\
           {cmd_info}              Show installation details, paths, config locations, and database status\n\
           {cmd_index}             Build per-project AST code graph index under <repo>/.toksi/codegraph/\n\
           {cmd_disable}           Disable agent hooks and proxy routing without removing files\n\
@@ -177,9 +179,9 @@ fn help_text() -> String {
           -h, --help          Show this comprehensive usage help\n\n\
         {sec_disciplines}\n\
           * Safe Rust (Edition 2024): #![deny(unsafe_code)] enforced; zero panics (.unwrap/.expect/panic! prohibited).\n\
-          * Architecture: 35-component <toksi-siagent> across 495 mandated vaults (55 .agents/brain/*.md guides PHASE_01..PHASE_21_6).\n\
+          * Architecture: 35-component <toksi-siagent> across 502 mandated vaults (61 .agents/brain/*.md guides PHASE_01..PHASE_22_6).\n\
           * Bus & Attribution: direct-wired DirectWireBus (zero-hop) + effort-tier tokview attribution (Low/Medium/High/XHigh/Max).\n\
-          * Externalized Zero-Bloat: <skills> & <advisory> staged outside crates/toksi/ (<neo>/agents/ & <neo>/rules/).\n\
+          * Externalized Zero-Bloat: <skills> & <advisory> staged outside crates/toksi/ (<neo>/agents/ & <neo>/agents/rules/).\n\
           * Zero Paid-Tier Restrictions: all enabled BYOK, ADC, OAuth, and CLI profiles route freely.\n\
           * Ground-Truth Token Accounting: real tokens parsed from live SSE streams; 0 when idle.\n\
           * Network Reconnect Healing: ArcSwap<reqwest::Client> watchdog recovers from drops, sleep/wake & VPN toggles.\n\n\
@@ -609,6 +611,12 @@ fn run() -> i32 {
     }
     if args.len() >= 2 && args[1] == "rules" {
         return toksi::rules::run_rules_cli(&args[2..]);
+    }
+    if args.len() >= 2 && args[1] == "refactor-router" {
+        return toksi::commands::run_refactor_router_cli(&args[2..]);
+    }
+    if args.len() >= 2 && (args[1] == "heal-encoding" || args[1] == "heal-ascii") {
+        return toksi::commands::run_heal_encoding_cli(&args[2..]);
     }
     if args.len() >= 2 && args[1] == "auth" {
         return toksi::commands::run_auth_cli(&args[2..]);

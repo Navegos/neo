@@ -163,7 +163,7 @@ pub fn parse_snooze_duration(text: &str) -> Result<ChronoDuration> {
         .map_err(ProjectMemError::Regex)?;
     let caps = re
         .captures(text.trim())
-        .ok_or_else(|| ProjectMemError::Validation(format!("Invalid duration '{}' — use forms like 30m, 2h, or 1d.", text)))?;
+        .ok_or_else(|| ProjectMemError::Validation(format!("Invalid duration '{}' \u{2014} use forms like 30m, 2h, or 1d.", text)))?;
 
     let val: i64 = caps[1]
         .parse()
@@ -521,7 +521,7 @@ pub fn run_precheck(
 
     if active_snooze(Some(&target_root)).is_some() {
         if !quiet {
-            println!("projectmem: warnings snoozed — `toksi mem precheck --unsnooze` to re-enable.");
+            println!("projectmem: warnings snoozed \u{2014} `toksi mem precheck --unsnooze` to re-enable.");
         }
         return Ok(Vec::new());
     }
@@ -551,7 +551,7 @@ pub fn run_precheck(
 
     if warnings.is_empty() {
         if !quiet {
-            println!("projectmem: no warnings — looking good!");
+            println!("projectmem: no warnings \u{2014} looking good!");
         }
         return Ok(warnings);
     }
@@ -574,7 +574,7 @@ pub fn run_precheck(
                 SEVERITY_WARN => "[WARN]",
                 _ => "[INFO]",
             };
-            println!("{} {} — {}", badge, w.file, w.title);
+            println!("{} {} \u{2014} {}", badge, w.file, w.title);
             for d in &w.details {
                 println!("    - {}", d);
             }

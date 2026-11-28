@@ -33,13 +33,13 @@ pub fn render_sandbox_view(f: &mut Frame, area: Rect, app: &App) {
                 if sb.fail_closed { "FAIL-CLOSED" } else { "PERMISSIVE" },
                 Style::default().fg(Color::Green).add_modifier(Modifier::BOLD),
             ),
-            Span::raw("   │   "),
+            Span::raw("   \u{2502}   "),
             Span::styled("CommandGuard Kill-Switch: ", Style::default().fg(Color::DarkGray)),
             Span::styled(
                 if sb.kill_switch_armed { "ARMED" } else { "DISABLED" },
                 Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD),
             ),
-            Span::raw("   │   "),
+            Span::raw("   \u{2502}   "),
             Span::styled("Active Backend: ", Style::default().fg(Color::DarkGray)),
             Span::styled(sb.active_backend.clone(), Style::default().fg(Color::Cyan)),
         ]),
@@ -49,7 +49,7 @@ pub fn render_sandbox_view(f: &mut Frame, area: Rect, app: &App) {
         ]),
     ];
     let status_block = Block::default()
-        .title(" Sandbox Inspector — DefenseClaw, ADR & 5-Backend Isolation ")
+        .title(" Sandbox Inspector \u{2014} DefenseClaw, ADR & 5-Backend Isolation ")
         .borders(Borders::ALL)
         .border_style(Style::default().fg(Color::Cyan));
     f.render_widget(Paragraph::new(status_lines).block(status_block), chunks[0]);

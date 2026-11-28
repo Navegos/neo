@@ -25,7 +25,7 @@ pub const STOP_PATH_MIN_CHARS: usize = 16_000;
 pub const RUN_BUDGET_WRAPUP_RATIO: f64 = 0.80;
 pub const RUN_BUDGET_WRAPUP_NOTICE: &str =
     "[RUN_BUDGET_WRAPUP_NOTICE] 80% of wall-clock run budget elapsed. Finalize current step, persist checkpoint, and summarize remaining work.";
-pub const CONTEXT_COMPACTION_MARKER: &str = "[CONTEXT COMPACTION — REFERENCE ONLY]";
+pub const CONTEXT_COMPACTION_MARKER: &str = "[CONTEXT COMPACTION \u{2014} REFERENCE ONLY]";
 
 fn now_ms() -> i64 {
     SystemTime::now()
@@ -245,7 +245,7 @@ pub struct ContextMessage {
     pub content: String,
 }
 
-/// Context compaction engine tagging compacted history with `[CONTEXT COMPACTION — REFERENCE ONLY]`.
+/// Context compaction engine tagging compacted history with `[CONTEXT COMPACTION --- REFERENCE ONLY]`.
 #[derive(Debug, Clone)]
 pub struct ContextEngine {
     pub max_messages: usize,

@@ -127,11 +127,20 @@ fn test_graph_symbol_filter() {
     let mut app = App::new();
     app.current_tab = 5; // Graph tab (Tab 6)
 
-    app.graph.search_query = "top".to_string();
+    assert!(!app.graph.symbols.is_empty());
+    let query = app.graph.symbols[0]
+        .name
+        .chars()
+        .take(4)
+        .collect::<String>()
+        .to_lowercase();
+    app.graph.search_query = query.clone();
     let filtered = app.graph.filtered_symbols();
     assert!(!filtered.is_empty());
     for s in filtered {
-        assert!(s.name.to_lowercase().contains("top") || s.file.to_lowercase().contains("top"));
+        assert!(
+            s.name.to_lowercase().contains(&query) || s.file.to_lowercase().contains(&query)
+        );
     }
 }
 

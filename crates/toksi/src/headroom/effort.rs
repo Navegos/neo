@@ -6,7 +6,7 @@
 // lastModified: 2026-11-16
 
 //! Shared Thinking-Effort-Aware Headroom Compressor (`Low` / `Medium` / `High`)
-//! enforced across all 7 inference and protocol entrypoints (`:8787`–`:8790`,
+//! enforced across all 7 inference and protocol entrypoints (`:8787`--`:8790`,
 //! `:9098`, `:9099`, `:18787`).
 
 use std::sync::atomic::{AtomicU64, AtomicU8, Ordering};

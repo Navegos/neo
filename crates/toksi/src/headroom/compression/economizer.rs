@@ -522,7 +522,7 @@ End of prompt.
         assert_eq!(rep.tokens_saved, 0);
 
         // Multi-byte UTF-8 truncation safety
-        let long_utf8 = "🚀".repeat(130);
+        let long_utf8 = "\u{1F680}".repeat(130);
         let schema = serde_json::json!({ "description": long_utf8 });
         let pruned = econ.prune_json_schema(&schema);
         assert!(pruned["description"].as_str().unwrap_or("").ends_with("..."));

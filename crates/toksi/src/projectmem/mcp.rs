@@ -263,7 +263,7 @@ pub fn tool_staleness(root: &Path, threshold: Option<usize>) -> String {
     let thresh = threshold.unwrap_or(STALE_COMMIT_THRESHOLD);
     let stale = find_stale_events(&events, Some(root), thresh, None);
     if stale.is_empty() {
-        return "No stale memories found — all decisions and fixes match current code.".to_string();
+        return "No stale memories found \u{2014} all decisions and fixes match current code.".to_string();
     }
     let mut lines = vec![format!("Found {} potentially stale memory entry(ies):", stale.len())];
     for s in stale.iter().take(15) {
@@ -313,7 +313,7 @@ pub fn tool_log_issue(root: &Path, summary: &str, location: Option<&str>) -> Res
     let _ = regenerate_summary(Some(root));
 
     let proj_name = root.file_name().and_then(|s| s.to_str()).unwrap_or("project");
-    Ok(format!("Logged issue #{} → {}: {}", issue_id, proj_name, summary))
+    Ok(format!("Logged issue #{} \u{2192} {}: {}", issue_id, proj_name, summary))
 }
 
 pub fn tool_record_attempt(
@@ -402,7 +402,7 @@ pub fn tool_record_attempt(
     let _ = regenerate_summary(Some(root));
 
     let proj_name = root.file_name().and_then(|s| s.to_str()).unwrap_or("project");
-    Ok(format!("Recorded {} attempt on #{} → {}: {}", out, iid, proj_name, final_summary))
+    Ok(format!("Recorded {} attempt on #{} \u{2192} {}: {}", out, iid, proj_name, final_summary))
 }
 
 pub fn tool_record_fix(
@@ -438,7 +438,7 @@ pub fn tool_record_fix(
 
     let _ = regenerate_summary(Some(root));
     let proj_name = root.file_name().and_then(|s| s.to_str()).unwrap_or("project");
-    Ok(format!("Fixed issue #{} → {}: {}", target_issue_id, proj_name, summary))
+    Ok(format!("Fixed issue #{} \u{2192} {}: {}", target_issue_id, proj_name, summary))
 }
 
 pub fn tool_add_decision(
@@ -464,9 +464,9 @@ pub fn tool_add_decision(
 
     let proj_name = root.file_name().and_then(|s| s.to_str()).unwrap_or("project");
     if let Some(sup) = superseded_id {
-        Ok(format!("Recorded decision → {} (supersedes {}): {}", proj_name, sup, summary))
+        Ok(format!("Recorded decision \u{2192} {} (supersedes {}): {}", proj_name, sup, summary))
     } else {
-        Ok(format!("Recorded decision → {}: {}", proj_name, summary))
+        Ok(format!("Recorded decision \u{2192} {}: {}", proj_name, summary))
     }
 }
 
@@ -479,7 +479,7 @@ pub fn tool_add_note(root: &Path, summary: &str, location: Option<&str>) -> Resu
     let _ = regenerate_summary(Some(root));
 
     let proj_name = root.file_name().and_then(|s| s.to_str()).unwrap_or("project");
-    Ok(format!("Recorded note → {}: {}", proj_name, summary))
+    Ok(format!("Recorded note \u{2192} {}: {}", proj_name, summary))
 }
 
 pub fn mcp_tools_list() -> Value {
@@ -516,7 +516,7 @@ pub fn mcp_tools_list() -> Value {
         },
         {
             "name": "get_plan",
-            "description": "Read plan.md — the project's INTENT file (ideas + plans).",
+            "description": "Read plan.md \u{2014} the project's INTENT file (ideas + plans).",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -644,7 +644,7 @@ pub fn mcp_tools_list() -> Value {
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "summary": { "type": "string", "description": "One-line description of what you tried (e.g., 'tried contain: layout — preview still jumps'). Put further evidence into another attempt, not this one. Keep it under 300 characters: summary.md clips longer text." },
+                    "summary": { "type": "string", "description": "One-line description of what you tried (e.g., 'tried contain: layout \u{2014} preview still jumps'). Put further evidence into another attempt, not this one. Keep it under 300 characters: summary.md clips longer text." },
                     "outcome": { "type": "string", "enum": ["worked", "failed", "partial"], "description": "Result of the attempt: worked, failed, or partial." },
                     "location": { "type": "string", "description": "Optional file path or component where the attempt took place." },
                     "issue_id": { "type": "string", "description": "Optional issue ID (e.g. '0042'). Defaults to current active issue." },
@@ -675,7 +675,7 @@ pub fn mcp_tools_list() -> Value {
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "summary": { "type": "string", "description": "One-line description of the architectural or product decision (e.g., 'use bcrypt rounds=12 for password hashing'). Becomes part of the project's permanent record — write it for a future contributor. Keep it under 300 characters: summary.md clips longer text." },
+                    "summary": { "type": "string", "description": "One-line description of the architectural or product decision (e.g., 'use bcrypt rounds=12 for password hashing'). Becomes part of the project's permanent record \u{2014} write it for a future contributor. Keep it under 300 characters: summary.md clips longer text." },
                     "location": { "type": "string", "description": "Optional file path or scope where the decision applies." },
                     "supersedes": { "type": "string", "description": "Optional event id being retired" },
                     "project": { "type": "string", "description": "Optional project root" }
@@ -689,7 +689,7 @@ pub fn mcp_tools_list() -> Value {
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "summary": { "type": "string", "description": "One-line description of the gotcha, lesson, or context worth preserving. Prefix with 'gotcha:' or 'lesson:' to enable cross-project promotion — e.g., 'gotcha: bcrypt v4 silently truncates passwords longer than 72 bytes'. Keep it under 300 characters: summary.md clips longer text." },
+                    "summary": { "type": "string", "description": "One-line description of the gotcha, lesson, or context worth preserving. Prefix with 'gotcha:' or 'lesson:' to enable cross-project promotion \u{2014} e.g., 'gotcha: bcrypt v4 silently truncates passwords longer than 72 bytes'. Keep it under 300 characters: summary.md clips longer text." },
                     "location": { "type": "string", "description": "Optional file path or library this note applies to." },
                     "project": { "type": "string", "description": "Optional project root" }
                 },
@@ -797,7 +797,7 @@ pub fn execute_mcp_tool_with_root(name: &str, args: &Value, default_root: Option
             let projects = super::global::list_registered_projects();
             if projects.is_empty() {
                 let name = root.file_name().and_then(|s| s.to_str()).unwrap_or("project");
-                format!("ACTIVE: {} — {}\n1 project(s)", name, normalize_path(&root.to_string_lossy()))
+                format!("ACTIVE: {} \u{2014} {}\n1 project(s)", name, normalize_path(&root.to_string_lossy()))
             } else {
                 let mut lines = Vec::new();
                 for p in &projects {
@@ -806,7 +806,7 @@ pub fn execute_mcp_tool_with_root(name: &str, args: &Value, default_root: Option
                     } else {
                         "  "
                     };
-                    lines.push(format!("{}{}{} — {}", active_tag, p.id, p.alias.as_ref().map(|a| format!(" ({})", a)).unwrap_or_default(), p.path));
+                    lines.push(format!("{}{}{} \u{2014} {}", active_tag, p.id, p.alias.as_ref().map(|a| format!(" ({})", a)).unwrap_or_default(), p.path));
                 }
                 lines.push(format!("{} project(s)", projects.len()));
                 lines.join("\n")
@@ -814,7 +814,7 @@ pub fn execute_mcp_tool_with_root(name: &str, args: &Value, default_root: Option
         }
         "current_project" => {
             let name = root.file_name().and_then(|s| s.to_str()).unwrap_or("project");
-            format!("{} — {}", name, normalize_path(&root.to_string_lossy()))
+            format!("{} \u{2014} {}", name, normalize_path(&root.to_string_lossy()))
         }
         "slash" => {
             let cmd = args.get("command").and_then(|v| v.as_str()).unwrap_or("/projectmem help");
@@ -845,7 +845,7 @@ pub fn handle_mcp_message_with_root(req: &Value, default_root: Option<&str>) -> 
                 "capabilities": {
                     "tools": {}
                 },
-                "instructions": "You are connected to projectmem — a mandatory project memory + judgment layer."
+                "instructions": "You are connected to projectmem \u{2014} a mandatory project memory + judgment layer."
             }
         })),
         "notifications/initialized" => None,

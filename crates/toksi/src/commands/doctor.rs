@@ -632,7 +632,7 @@ pub fn audit_externalized_skills_and_rules(ws: Option<&std::path::Path>) -> Vec<
                 ));
             } else {
                 rows.push(format!(
-                    "{} skilldoctor ({}): {} files, score {}/100 ({:?}), {} errors, {} warnings — run {}",
+                    "{} skilldoctor ({}): {} files, score {}/100 ({:?}), {} errors, {} warnings \u{2014} run {}",
                     C.yellow(Sym::WARN),
                     label,
                     report.files.len(),
@@ -650,7 +650,7 @@ pub fn audit_externalized_skills_and_rules(ws: Option<&std::path::Path>) -> Vec<
     if let Some(root) = ws {
         for loose in detect_loose_dot_folders(root) {
             rows.push(format!(
-                "{} loose legacy/nested dot-folder {} detected — run {} or {} to migrate into .toksi/",
+                "{} loose legacy/nested dot-folder {} detected \u{2014} run {} or {} to migrate into .toksi/",
                 C.yellow(Sym::WARN),
                 normalize_path(&loose.to_string_lossy()),
                 paint_cmd("toksi doctor --fix"),
@@ -1139,7 +1139,7 @@ fn doctor_proxy_ports(reports: &[AgentReport]) -> Vec<String> {
         C.gray("stopped")
     };
     ports.push(format!(
-        "{} Headroom proxy (127.0.0.1:{}) — {}",
+        "{} Headroom proxy (127.0.0.1:{}) \u{2014} {}",
         if main_running { C.green(Sym::CHECK) } else { C.gray(Sym::BULLET) },
         main_port,
         main_status
@@ -1149,7 +1149,7 @@ fn doctor_proxy_ports(reports: &[AgentReport]) -> Vec<String> {
     if !byok_routes.is_empty() {
         let gw_port = crate::util::byok::byok_gateway_port();
         ports.push(format!(
-            "{} BYOK gateway (127.0.0.1:{}) — {}",
+            "{} BYOK gateway (127.0.0.1:{}) \u{2014} {}",
             C.green(Sym::CHECK),
             gw_port,
             C.green(&format!("{} routes active", byok_routes.len()))
@@ -1165,7 +1165,7 @@ fn doctor_proxy_ports(reports: &[AgentReport]) -> Vec<String> {
         statuses.iter().filter(|s| s.has_credential && !s.is_expired).count()
     };
     ports.push(format!(
-        "{} OS Keyring ({}) — {}",
+        "{} OS Keyring ({}) \u{2014} {}",
         C.green(Sym::CHECK),
         backend,
         if active_keys > 0 { C.green(&format!("{} credentials active", active_keys)) } else { C.gray("ready") }
@@ -1175,7 +1175,7 @@ fn doctor_proxy_ports(reports: &[AgentReport]) -> Vec<String> {
     if let Ok(db) = crate::db::open_default_db()
         && let Ok(stats) = db.stats() {
             ports.push(format!(
-                "{} Config DB (SQLite WAL) — {}",
+                "{} Config DB (SQLite WAL) \u{2014} {}",
                 C.green(Sym::CHECK),
                 C.green(&format!("{} routes, {} providers", stats.routes_count, stats.providers_count))
             ));
@@ -1186,7 +1186,7 @@ fn doctor_proxy_ports(reports: &[AgentReport]) -> Vec<String> {
             && crate::agents::copilot::copilot_proxy_wired()
         {
             ports.push(format!(
-                "{} Copilot proxy (127.0.0.1:{}) — {}",
+                "{} Copilot proxy (127.0.0.1:{}) \u{2014} {}",
                 C.green(Sym::CHECK),
                 crate::agents::copilot::copilot_proxy_port(),
                 C.green("wired")
@@ -1194,7 +1194,7 @@ fn doctor_proxy_ports(reports: &[AgentReport]) -> Vec<String> {
         }
         if r.id == "grok" && crate::agents::grok::grok_oauth_proxy_wired() {
             ports.push(format!(
-                "{} Grok OAuth proxy (127.0.0.1:{}) — {}",
+                "{} Grok OAuth proxy (127.0.0.1:{}) \u{2014} {}",
                 C.green(Sym::CHECK),
                 crate::util::grok::grok_oauth_proxy_port(),
                 C.green("wired")
@@ -1307,9 +1307,9 @@ fn doctor_rules_report(workspace: &str) -> Vec<String> {
             let has_caveman = raw.contains("## Response Style (caveman)");
             let has_ponytail = raw.contains("## Build Discipline (ponytail)");
             if has_principles && has_caveman && has_ponytail {
-                rows.push(format!("{} {} ({}) — in-tree rules synced", C.green(Sym::CHECK), file, label));
+                rows.push(format!("{} {} ({}) \u{2014} in-tree rules synced", C.green(Sym::CHECK), file, label));
             } else {
-                rows.push(format!("{} {} ({}) — partial/missing in-tree rules", C.yellow(Sym::WARN), file, label));
+                rows.push(format!("{} {} ({}) \u{2014} partial/missing in-tree rules", C.yellow(Sym::WARN), file, label));
             }
         }
     }
@@ -1320,9 +1320,9 @@ fn doctor_rules_report(workspace: &str) -> Vec<String> {
         let caveman_ok = cursor_rules_dir.join("response-style.mdc").exists();
         let ponytail_ok = cursor_rules_dir.join("build-discipline.mdc").exists();
         if principles_ok && caveman_ok && ponytail_ok {
-            rows.push(format!("{} .cursor/rules/*.mdc (Cursor) — in-tree rules synced", C.green(Sym::CHECK)));
+            rows.push(format!("{} .cursor/rules/*.mdc (Cursor) \u{2014} in-tree rules synced", C.green(Sym::CHECK)));
         } else {
-            rows.push(format!("{} .cursor/rules/*.mdc (Cursor) — missing in-tree rule files", C.yellow(Sym::WARN)));
+            rows.push(format!("{} .cursor/rules/*.mdc (Cursor) \u{2014} missing in-tree rule files", C.yellow(Sym::WARN)));
         }
     }
     rows
@@ -1384,7 +1384,7 @@ fn doctor_status_lines(outdated: i32, broken: usize, installed_agents: usize) ->
                 &C.yellow(Sym::WARN),
                 "tools",
                 &format!(
-                    "{} — run {}",
+                    "{} \u{2014} run {}",
                     C.yellow(&format!("{} available", plural(outdated as usize))),
                     paint_cmd("toksi update")
                 ),
@@ -1403,7 +1403,7 @@ fn doctor_status_lines(outdated: i32, broken: usize, installed_agents: usize) ->
             &C.yellow(Sym::WARN),
             "agents",
             &format!(
-                "{} — run {}",
+                "{} \u{2014} run {}",
                 C.yellow(&format!("{} incomplete", broken)),
                 paint_cmd("toksi")
             ),

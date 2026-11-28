@@ -83,7 +83,7 @@ pub fn run_self_update(check_only: bool) -> i32 {
         L.raw(&format!(
             "  {} toksi {}",
             C.green(Sym::CHECK),
-            C.gray(&format!("v{} → v{} updated", local, latest))
+            C.gray(&format!("v{} \u{2192} v{} updated", local, latest))
         ));
         0
     } else {
@@ -121,7 +121,7 @@ pub fn maybe_self_update(opts: &InitOptions) {
         L.raw(&format!(
             "  {} toksi {}",
             C.green(Sym::CHECK),
-            C.gray(&format!("v{} → v{} updated", local, latest))
+            C.gray(&format!("v{} \u{2192} v{} updated", local, latest))
         ));
         reexec_after_self_update();
     }

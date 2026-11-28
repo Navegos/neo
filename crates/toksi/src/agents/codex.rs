@@ -2168,7 +2168,7 @@ pub fn install_codex_rules_allowlist() -> bool {
         && ensure_dir(parent).is_err() {
             return false;
         }
-    let content = r#"# toksi-managed codex allowlist — our tools pre-approved, everything else prompts.
+    let content = r#"# toksi-managed codex allowlist --- our tools pre-approved, everything else prompts.
 
 prefix_rule(pattern = ["rtk"], decision = "allow")
 prefix_rule(pattern = ["toksi"], decision = "allow")

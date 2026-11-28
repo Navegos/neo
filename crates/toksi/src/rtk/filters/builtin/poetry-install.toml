@@ -1,11 +1,11 @@
 [filters.poetry-install]
-description = "Compact poetry install/lock/update output — strip downloads, short-circuit when up-to-date"
+description = "Compact poetry install/lock/update output --- strip downloads, short-circuit when up-to-date"
 match_command = "^poetry\\s+(install|lock|update)\\b"
 strip_ansi = true
 strip_lines_matching = [
   "^\\s*$",
-  "^  [-•] Downloading ",
-  "^  [-•] Installing .* \\(",
+  "^  [--] Downloading ",
+  "^  [--] Installing .* \\(",
   "^Creating virtualenv",
   "^Using virtualenv",
 ]
@@ -26,8 +26,8 @@ expected = "ok (up to date)"
 [[tests.poetry-install]]
 name = "poetry 2.x bullet syntax short-circuits to ok"
 input = """
-• Installing requests (2.31.0)
-• Installing certifi (2023.11.17)
+- Installing requests (2.31.0)
+- Installing certifi (2023.11.17)
 
 No changes.
 """

@@ -6,7 +6,7 @@
 // lastModified: 2026-11-08
 
 //! C++ scopes read from the source's braces, for a file whose parse tree has
-//! errors — a port of src/extraction/languages/cpp-brace-scopes.ts (read its
+//! errors --- a port of src/extraction/languages/cpp-brace-scopes.ts (read its
 //! header for why). Byte offsets here, UTF-16 code units there; columns go
 //! through `col16` so positions match the wasm walker's.
 //!
@@ -179,7 +179,7 @@ fn quoted_end(s: &[u8], i: usize) -> usize {
     s.len()
 }
 
-/// Past the `(…)` group at `i` (strings inside skipped).
+/// Past the `(...)` group at `i` (strings inside skipped).
 fn paren_group_end(s: &[u8], i: usize) -> Option<usize> {
     let mut depth = 0usize;
     let mut j = i;

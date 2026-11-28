@@ -49,11 +49,11 @@ pub fn render_memory_view(f: &mut Frame, area: Rect, app: &App) {
         search_spans.push(Span::raw(" "));
     }
 
-    search_spans.push(Span::raw("│  "));
+    search_spans.push(Span::raw("\u{2502}  "));
     search_spans.push(Span::styled("Search [/]: ", Style::default().fg(Color::Yellow)));
     if app.memory.search_active {
         search_spans.push(Span::styled(
-            format!("{}█", app.memory.search_query),
+            format!("{}\u{2588}", app.memory.search_query),
             Style::default().fg(Color::White).bg(Color::Rgb(40, 40, 40)),
         ));
     } else if app.memory.search_query.is_empty() {
@@ -62,7 +62,7 @@ pub fn render_memory_view(f: &mut Frame, area: Rect, app: &App) {
         search_spans.push(Span::styled(&app.memory.search_query, Style::default().fg(Color::Cyan)));
     }
 
-    search_spans.push(Span::raw("  │  "));
+    search_spans.push(Span::raw("  \u{2502}  "));
     search_spans.push(Span::styled("Press 'p' to run Git Precheck", Style::default().fg(Color::Magenta).add_modifier(Modifier::BOLD)));
 
     let search_block = Block::default().borders(Borders::BOTTOM);
@@ -194,7 +194,7 @@ pub fn render_memory_view(f: &mut Frame, area: Rect, app: &App) {
         detail_lines.push(Line::from(vec![
             Span::styled("Event ID: ", Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)),
             Span::styled(&selected_item.id, Style::default().fg(Color::White).add_modifier(Modifier::BOLD)),
-            Span::raw(" │ Type: "),
+            Span::raw(" \u{2502} Type: "),
             Span::styled(&selected_item.event_type, Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
         ]));
         detail_lines.push(Line::from(vec![
@@ -309,9 +309,9 @@ pub fn render_memory_view(f: &mut Frame, area: Rect, app: &App) {
         lines.push(Line::from(vec![
             Span::styled("Precheck Status: ", Style::default().fg(Color::Yellow)),
             if precheck.warnings.is_empty() {
-                Span::styled("PASS — Zero memory regressions detected! Ready to commit.", Style::default().fg(Color::Green).add_modifier(Modifier::BOLD))
+                Span::styled("PASS \u{2014} Zero memory regressions detected! Ready to commit.", Style::default().fg(Color::Green).add_modifier(Modifier::BOLD))
             } else {
-                Span::styled(format!("WARNING — {} memory gotcha matches found!", precheck.warnings.len()), Style::default().fg(Color::Red).add_modifier(Modifier::BOLD))
+                Span::styled(format!("WARNING \u{2014} {} memory gotcha matches found!", precheck.warnings.len()), Style::default().fg(Color::Red).add_modifier(Modifier::BOLD))
             },
         ]));
         lines.push(Line::raw(""));
@@ -320,13 +320,13 @@ pub fn render_memory_view(f: &mut Frame, area: Rect, app: &App) {
 
         if precheck.warnings.is_empty() {
             lines.push(Line::from(Span::styled(
-                "✓ No modified files intersect with recorded gotchas or past unresolved failures.",
+                "\u{2713} No modified files intersect with recorded gotchas or past unresolved failures.",
                 Style::default().fg(Color::Green),
             )));
         } else {
             for w in &precheck.warnings {
                 lines.push(Line::from(vec![
-                    Span::styled("• [WARNING] ", Style::default().fg(Color::Red).add_modifier(Modifier::BOLD)),
+                    Span::styled("\u{2022} [WARNING] ", Style::default().fg(Color::Red).add_modifier(Modifier::BOLD)),
                     Span::styled(&w.file, Style::default().fg(Color::Yellow)),
                     Span::raw(": "),
                     Span::styled(&w.message, Style::default().fg(Color::White)),

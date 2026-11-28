@@ -12,6 +12,7 @@
 
 pub mod acp;
 pub mod chat_ui;
+pub use crate::tools::git_engineer;
 pub mod checkpoint;
 pub mod cluster_exec;
 pub mod codemode;
@@ -28,6 +29,7 @@ pub mod openclaw;
 pub mod openshell;
 pub mod openspec;
 pub mod orchestration_resume;
+pub mod prompt_router;
 pub mod orchestrator;
 pub mod patch;
 pub mod rl;

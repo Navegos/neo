@@ -70,7 +70,7 @@ fn test_latency_tracker_breakdown() {
 fn test_collector_hot_path_latency_under_10_micros() {
     let collector = MetricsCollector::new();
 
-    // Verify hot path execution time (< 10 µs)
+    // Verify hot path execution time (< 10 us)
     let start = Instant::now();
     for _ in 0..100 {
         collector.inc_active_requests();
@@ -80,10 +80,10 @@ fn test_collector_hot_path_latency_under_10_micros() {
     let elapsed = start.elapsed();
     let per_op = elapsed / 100;
 
-    // Must be well below 10 µs per hot-path invocation
+    // Must be well below 10 us per hot-path invocation
     assert!(
         per_op < Duration::from_micros(10),
-        "Hot path per-op latency was {:?}, expected < 10 µs",
+        "Hot path per-op latency was {:?}, expected < 10 \u{00B5}s",
         per_op
     );
 }

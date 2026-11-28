@@ -137,17 +137,17 @@ pub fn render_monitor_view(f: &mut Frame, area: Rect, app: &App) {
         Line::from(vec![
             Span::raw("Headroom:  "),
             if app.monitor.proxy_up {
-                Span::styled("● ACTIVE (8787)", Style::default().fg(Color::Green))
+                Span::styled("\u{25CF} ACTIVE (8787)", Style::default().fg(Color::Green))
             } else {
-                Span::styled("○ STOPPED", Style::default().fg(Color::Red))
+                Span::styled("\u{25CB} STOPPED", Style::default().fg(Color::Red))
             },
         ]),
         Line::from(vec![
             Span::raw("Daemon:    "),
             if app.monitor.daemon_up {
-                Span::styled("● RUNNING", Style::default().fg(Color::Green))
+                Span::styled("\u{25CF} RUNNING", Style::default().fg(Color::Green))
             } else {
-                Span::styled("○ STANDBY", Style::default().fg(Color::DarkGray))
+                Span::styled("\u{25CB} STANDBY", Style::default().fg(Color::DarkGray))
             },
         ]),
     ];
@@ -163,7 +163,7 @@ pub fn render_monitor_view(f: &mut Frame, area: Rect, app: &App) {
         Cell::from("Time").style(Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)),
         Cell::from("Agent").style(Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)),
         Cell::from("Endpoint / Model").style(Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)),
-        Cell::from("Raw ──▶ Compressed").style(Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)),
+        Cell::from("Raw \u{2500}\u{2500}\u{25B6} Compressed").style(Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)),
         Cell::from("Savings").style(Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)),
         Cell::from("Pipeline Transformations").style(Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)),
         Cell::from("Saved $").style(Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)),
@@ -191,7 +191,7 @@ pub fn render_monitor_view(f: &mut Frame, area: Rect, app: &App) {
                 Cell::from(Span::styled(&item.agent, Style::default().fg(agent_color).add_modifier(Modifier::BOLD))),
                 Cell::from(Span::styled(&item.endpoint, Style::default().fg(Color::White))),
                 Cell::from(Span::styled(
-                    format!("{}k ──▶ {}k", item.raw_tokens as f64 / 1000.0, item.compressed_tokens as f64 / 1000.0),
+                    format!("{}k \u{2500}\u{2500}\u{25B6} {}k", item.raw_tokens as f64 / 1000.0, item.compressed_tokens as f64 / 1000.0),
                     Style::default().fg(Color::Cyan),
                 )),
                 Cell::from(Span::styled(

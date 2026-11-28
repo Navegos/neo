@@ -189,7 +189,7 @@ fn test_phase2_global_cross_project_memory() {
 
     // 2. Auto-promote cross-project gotcha
     let promoted = global::auto_promote_event(
-        "gotcha: axum extractors order matters — body extractor must be last",
+        "gotcha: axum extractors order matters \u{2014} body extractor must be last",
         "decision",
         "rust_web_project",
         None,

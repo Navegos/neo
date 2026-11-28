@@ -36,7 +36,7 @@ View in Browser (Ctrl+O): https://app.pulumi.com/org/my-proj/dev/updates/43
 
      Type                          Name              Status
  -   pulumi:pulumi:Stack           my-proj-dev       deleted
- -   └─ aws:s3:Bucket              my-bucket         deleted
+ -   `- aws:s3:Bucket              my-bucket         deleted
 
 Resources:
     - 2 deleted
@@ -44,7 +44,7 @@ Resources:
 Duration: 7s
 """
 expected = """ -   pulumi:pulumi:Stack           my-proj-dev       deleted
- -   └─ aws:s3:Bucket              my-bucket         deleted
+ -   `- aws:s3:Bucket              my-bucket         deleted
 Resources:
     - 2 deleted"""
 

@@ -17,7 +17,7 @@ auto_install_user_hooks = true
 auto_install_repo_hooks = false
 
 [ports]
-# Single-owner NetworkManager binds every active TCP listener across these 8 distinct ports
+# Single-owner NetworkManager binds every active TCP listener across these 12 distinct service ports
 headroom_proxy = 8787
 grok_oauth_proxy = 8788
 copilot_vscode_proxy = 8789
@@ -26,6 +26,10 @@ protocol_bus = 9098
 ai_gateway = 9099
 # Detached web telemetry cockpit (managed separately via `toksi dashboard`)
 dashboard = 9100
+sast_service = 9101
+plugin_host = 9102
+otel_http = 4318
+prometheus_metrics = 9464
 byok_gateway = 18787
 
 [base_urls]
@@ -96,7 +100,7 @@ gcp_location = "us-central1"
 
 [repositories]
 # 3-Repo Ecosystem separation: neo (engine), advisory (12-DB intel), skills (externalized catalog)
-neo_dir = "d:/AI/neo"
+# <neo>, <advisory>, and <skills> are dynamically detected from .git/config remotes and sibling checkouts.
 advisory_dir = "d:/AI/advisory"
 skills_dir = "d:/AI/skills"
 user_skills_dir = "~/.toksi/skills"
@@ -214,11 +218,22 @@ sse_interval_ms = 1000
 tabs_count = 10
 
 [tui]
+engine = "r3bl"
 mouse_capture = true
+enable_mouse_hover = true
+key_press_only = true
 tick_rate_ms = 100
 tabs_count = 10
 chat_ui_enabled = true
 chat_plain_fallback = false
+
+[ascii_healer]
+enabled = true
+enforce_7bit_ascii = true
+repair_mojibake = true
+repair_line_endings = true
+strip_bom = true
+preserve_code_escapes = true
 
 [keyring]
 backend = "os-native"

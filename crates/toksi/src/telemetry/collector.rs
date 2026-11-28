@@ -321,7 +321,7 @@ impl MetricsCollector {
         }
     }
 
-    /// Record completed HTTP transport metrics (<10 µs hot path)
+    /// Record completed HTTP transport metrics (<10 us hot path)
     pub fn record_http_request(
         &self,
         method: &str,
@@ -731,7 +731,7 @@ pub fn async_metrics_sender() -> Option<&'static mpsc::Sender<TelemetryEvent>> {
     ASYNC_SENDER.get()
 }
 
-/// Try sending a telemetry event asynchronously without blocking (<1 µs hot path).
+/// Try sending a telemetry event asynchronously without blocking (<1 us hot path).
 /// If channel is uninitialized or full, falls back to direct synchronous ingestion with zero panics.
 pub fn try_send_telemetry_event(event: TelemetryEvent) -> bool {
     if let Some(tx) = ASYNC_SENDER.get()

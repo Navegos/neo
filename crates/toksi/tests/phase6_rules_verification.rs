@@ -54,10 +54,10 @@ fn test_phase6_externalized_zero_bloat_staging_and_enforce() {
     assert!(!neo_root.join("crates/toksi/src/util/agent_instructions.md").exists());
 
     // External staged rules and skills exist outside crates/toksi/
-    assert!(neo_root.join("rules/principles.md").is_file());
-    assert!(neo_root.join("rules/caveman.md").is_file());
-    assert!(neo_root.join("rules/ponytail.md").is_file());
-    assert!(neo_root.join("rules/agent_instructions.md").is_file());
+    assert!(neo_root.join("agents/rules/principles.md").is_file());
+    assert!(neo_root.join("agents/rules/caveman.md").is_file());
+    assert!(neo_root.join("agents/rules/ponytail.md").is_file());
+    assert!(neo_root.join("agents/agent_instructions.md").is_file());
     assert!(neo_root.join("agents/skills/principles/SKILL.md").is_file());
     assert!(neo_root.join("agents/skills/ultracave/SKILL.md").is_file());
     assert!(neo_root.join("agents/skills/ponytail-debt/SKILL.md").is_file());

@@ -517,7 +517,7 @@ pub fn run_gain(args: &[String]) -> i32 {
         if json_format {
             println!("{{\"reset\": true}}");
         } else {
-            println!("{} RTK command history reset successfully.", C.green("✓"));
+            println!("{} RTK command history reset successfully.", C.green("[OK]"));
         }
         return 0;
     }
@@ -622,6 +622,43 @@ pub fn run_gain(args: &[String]) -> i32 {
     }
 
     0
+}
+
+/// Build an `r3bl_engine` surface document summarizing RTK token savings (`toksi rtk gain`).
+pub fn build_gain_surface(summary: &GainSummary, db_path: &str) -> crate::tui::R3blSurfaceDocument {
+    let mut doc = crate::tui::R3blSurfaceDocument::new(
+        "toksi rtk gain",
+        format!(
+            "cmds={} saved={} ({:.1}%)",
+            summary.total_commands, summary.total_saved, summary.avg_savings_pct
+        ),
+    );
+    doc.push_section(
+        "Savings Gauge",
+        vec![
+            crate::tui::r3bl_engine::render_ascii_gauge("Token Reduction", summary.avg_savings_pct, 20),
+            format!(
+                "db={} input={} output={} avg_ms={}",
+                db_path, summary.total_input, summary.total_output, summary.avg_time_ms
+            ),
+        ],
+    );
+    if !summary.by_command.is_empty() {
+        let rows = summary
+            .by_command
+            .iter()
+            .take(8)
+            .map(|c| {
+                format!(
+                    "{:<20} runs={:<4} saved={:<8} ({:.1}%)",
+                    c.command, c.count, c.saved_tokens, c.savings_pct
+                )
+            })
+            .collect();
+        doc.push_section("Top Commands", rows);
+    }
+    doc.footer = "Run `toksi rtk gain --json` or `toksi tui savings` for interactive waterfall.".to_string();
+    doc
 }
 
 #[cfg(test)]

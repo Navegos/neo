@@ -35,7 +35,7 @@ View in Browser (Ctrl+O): https://app.pulumi.com/org/my-proj/dev/updates/42
 
      Type                          Name              Status
  +   pulumi:pulumi:Stack           my-proj-dev       created
- +   └─ aws:s3:Bucket              my-bucket         created
+ +   `- aws:s3:Bucket              my-bucket         created
 
 Outputs:
     bucket_name: "my-bucket-abc123"
@@ -46,7 +46,7 @@ Resources:
 Duration: 15s
 """
 expected = """ +   pulumi:pulumi:Stack           my-proj-dev       created
- +   └─ aws:s3:Bucket              my-bucket         created
+ +   `- aws:s3:Bucket              my-bucket         created
 Outputs:
     bucket_name: \"my-bucket-abc123\"
 Resources:

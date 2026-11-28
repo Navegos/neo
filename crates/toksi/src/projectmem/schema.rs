@@ -72,7 +72,7 @@ pub fn normalize_timestamp(ts: Option<&str>) -> String {
     if let Ok(dt) = DateTime::parse_from_rfc3339(raw) {
         return dt.with_timezone(&Utc).format("%Y-%m-%dT%H:%M:%SZ").to_string();
     }
-    // Accept Git's `%ai` format: "YYYY-MM-DD HH:MM:SS ±HHMM"
+    // Accept Git's `%ai` format: "YYYY-MM-DD HH:MM:SS +/-HHMM"
     if let Ok(dt) = DateTime::parse_from_str(raw, "%Y-%m-%d %H:%M:%S %z") {
         return dt.with_timezone(&Utc).format("%Y-%m-%dT%H:%M:%SZ").to_string();
     }
@@ -524,7 +524,7 @@ pub fn resolve_event_ref(events: &[Event], ref_str: &str) -> Result<Event> {
 
     if candidates.len() > 1 {
         return Err(ProjectMemError::EventRef(format!(
-            "Event reference '{}' is ambiguous ({} matches) — use more characters of the id.",
+            "Event reference '{}' is ambiguous ({} matches) \u{2014} use more characters of the id.",
             ref_str,
             candidates.len()
         )));

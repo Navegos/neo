@@ -380,7 +380,7 @@ fn cline_rtk_wire(opts: &RunOpts) -> Result<bool, DynError> {
     let quoted_exe = stringify_json(&Value::String(exe.clone()));
     let content = if is_win() {
         format!(
-            "#!/usr/bin/env node\n// {CLINE_RTK_MARKER}\n// stdio inherit streams stdin/stdout straight through — no buffering, no re-encoding.\nconst {{ spawnSync }} = require(\"child_process\");\nconst r = spawnSync({quoted_exe}, [\"rtk-hook\", \"cline\"], {{ stdio: \"inherit\" }});\nprocess.exit(typeof r.status === \"number\" ? r.status : 0);\n"
+            "#!/usr/bin/env node\n// {CLINE_RTK_MARKER}\n// stdio inherit streams stdin/stdout straight through \u{2014} no buffering, no re-encoding.\nconst {{ spawnSync }} = require(\"child_process\");\nconst r = spawnSync({quoted_exe}, [\"rtk-hook\", \"cline\"], {{ stdio: \"inherit\" }});\nprocess.exit(typeof r.status === \"number\" ? r.status : 0);\n"
         )
     } else {
         format!("#!/bin/sh\n# {CLINE_RTK_MARKER}\nexec {quoted_exe} rtk-hook cline\n")

@@ -93,7 +93,7 @@ fn test_sub_10_microsecond_sse_proxy_streaming_overhead() {
 
     assert!(
         per_chunk_micros < max_allowed_micros,
-        "SSE streaming transform overhead must be < {:?} µs per chunk, measured: {:.3} µs",
+        "SSE streaming transform overhead must be < {:?} \u{00B5}s per chunk, measured: {:.3} \u{00B5}s",
         max_allowed_micros,
         per_chunk_micros
     );

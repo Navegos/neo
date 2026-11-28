@@ -147,7 +147,7 @@ pub fn grok_rollback_with_identity(
                     }
                     _ => {
                         return format!(
-                            "{}; grok proxy ownership record changed during rollback — refusing to remove replacement record",
+                            "{}; grok proxy ownership record changed during rollback \u{2014} refusing to remove replacement record",
                             cause
                         )
                         .into();
@@ -169,7 +169,7 @@ pub fn start_grok_oauth_proxy() -> Result<(), Box<dyn std::error::Error + Send +
     if grok_oauth_proxy_running() {
         if !grok_ownership_valid() {
             return Err(format!(
-                "port {} held by an unverified process — refusing to attach grok proxy",
+                "port {} held by an unverified process \u{2014} refusing to attach grok proxy",
                 grok_oauth_proxy_port()
             )
             .into());
@@ -179,7 +179,7 @@ pub fn start_grok_oauth_proxy() -> Result<(), Box<dyn std::error::Error + Send +
 
     let bin = resolve_headroom_bin();
     if bin.is_empty() {
-        return Err("headroom binary not found — install headroom first".into());
+        return Err("headroom binary not found \u{2014} install headroom first".into());
     }
 
     let port = grok_oauth_proxy_port();
@@ -257,7 +257,7 @@ pub fn start_grok_oauth_proxy() -> Result<(), Box<dyn std::error::Error + Send +
         &pid_file,
         Some(&identity),
         format!(
-            "grok proxy did not become ready within {:?} — see {}",
+            "grok proxy did not become ready within {:?} \u{2014} see {}",
             PROXY_READY_TIMEOUT, log_file
         )
         .into(),
@@ -276,7 +276,7 @@ pub fn clear_stale_grok_proxy_record() -> Result<(), Box<dyn std::error::Error +
     };
     let Ok(record) = serde_json::from_str::<ProxyOwnership>(&raw) else {
         return Err(format!(
-            "invalid grok proxy ownership record {} — refusing to clear",
+            "invalid grok proxy ownership record {} \u{2014} refusing to clear",
             pid_file
         )
         .into());
@@ -287,28 +287,28 @@ pub fn clear_stale_grok_proxy_record() -> Result<(), Box<dyn std::error::Error +
         || record.start_fingerprint.is_empty()
     {
         return Err(format!(
-            "invalid grok proxy ownership record {} — refusing to clear",
+            "invalid grok proxy ownership record {} \u{2014} refusing to clear",
             pid_file
         )
         .into());
     }
     if identify_process(record.pid).is_ok() {
         return Err(format!(
-            "grok proxy pid {} is still identifiable — refusing to clear ownership record",
+            "grok proxy pid {} is still identifiable \u{2014} refusing to clear ownership record",
             record.pid
         )
         .into());
     }
     if !process_gone(record.pid) {
         return Err(format!(
-            "grok proxy pid {} is still alive — refusing to clear ownership record",
+            "grok proxy pid {} is still alive \u{2014} refusing to clear ownership record",
             record.pid
         )
         .into());
     }
     if grok_proxy_live_z(PROXY_PROBE_TIMEOUT) {
         return Err(format!(
-            "grok proxy pid {} is gone but a healthy listener remains — refusing to clear ownership record",
+            "grok proxy pid {} is gone but a healthy listener remains \u{2014} refusing to clear ownership record",
             record.pid
         )
         .into());
@@ -327,7 +327,7 @@ pub fn clear_stale_grok_proxy_record() -> Result<(), Box<dyn std::error::Error +
             Ok(())
         }
         _ => Err(
-            "grok proxy ownership record changed during stale cleanup — refusing to remove replacement record"
+            "grok proxy ownership record changed during stale cleanup \u{2014} refusing to remove replacement record"
                 .into(),
         ),
     }
@@ -341,7 +341,7 @@ pub fn stop_grok_oauth_proxy() -> Result<(), Box<dyn std::error::Error + Send + 
     let Some(raw) = read_file_safe(&pid_file) else {
         if grok_oauth_proxy_running() {
             return Err(
-                "Grok OAuth proxy listener is running without toksi ownership — refusing to stop"
+                "Grok OAuth proxy listener is running without toksi ownership \u{2014} refusing to stop"
                     .into(),
             );
         }
@@ -349,7 +349,7 @@ pub fn stop_grok_oauth_proxy() -> Result<(), Box<dyn std::error::Error + Send + 
     };
     let Ok(record) = serde_json::from_str::<ProxyOwnership>(&raw) else {
         return Err(format!(
-            "invalid grok proxy ownership record {} — refusing to stop",
+            "invalid grok proxy ownership record {} \u{2014} refusing to stop",
             pid_file
         )
         .into());
@@ -360,7 +360,7 @@ pub fn stop_grok_oauth_proxy() -> Result<(), Box<dyn std::error::Error + Send + 
         || record.start_fingerprint.is_empty()
     {
         return Err(format!(
-            "invalid grok proxy ownership record {} — refusing to stop",
+            "invalid grok proxy ownership record {} \u{2014} refusing to stop",
             pid_file
         )
         .into());
@@ -370,7 +370,7 @@ pub fn stop_grok_oauth_proxy() -> Result<(), Box<dyn std::error::Error + Send + 
         Ok(identity) => {
             if !identity.matches_record(&record) {
                 return Err(format!(
-                    "grok proxy pid {} identity could not be verified — refusing to stop",
+                    "grok proxy pid {} identity could not be verified \u{2014} refusing to stop",
                     record.pid
                 )
                 .into());
@@ -380,7 +380,7 @@ pub fn stop_grok_oauth_proxy() -> Result<(), Box<dyn std::error::Error + Send + 
             if process_gone(record.pid) {
                 if grok_proxy_live_z(PROXY_PROBE_TIMEOUT) {
                     return Err(format!(
-                        "grok proxy pid {} is gone but a healthy listener remains — refusing to remove ownership record",
+                        "grok proxy pid {} is gone but a healthy listener remains \u{2014} refusing to remove ownership record",
                         record.pid
                     )
                     .into());
@@ -392,14 +392,14 @@ pub fn stop_grok_oauth_proxy() -> Result<(), Box<dyn std::error::Error + Send + 
                     }
                     _ => {
                         return Err(
-                            "grok proxy ownership record changed during stale cleanup — refusing to remove replacement record"
+                            "grok proxy ownership record changed during stale cleanup \u{2014} refusing to remove replacement record"
                                 .into(),
                         );
                     }
                 }
             }
             return Err(format!(
-                "grok proxy pid {} identity could not be verified — refusing to stop",
+                "grok proxy pid {} identity could not be verified \u{2014} refusing to stop",
                 record.pid
             )
             .into());
@@ -419,7 +419,7 @@ pub fn stop_grok_oauth_proxy() -> Result<(), Box<dyn std::error::Error + Send + 
                 }
                 _ => {
                     return Err(
-                        "grok proxy ownership record changed during stop — refusing to remove replacement record"
+                        "grok proxy ownership record changed during stop \u{2014} refusing to remove replacement record"
                             .into(),
                     );
                 }

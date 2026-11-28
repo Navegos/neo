@@ -33,6 +33,49 @@ pub struct SecurityScanSummary {
     pub dependencies: Vec<ParsedDependency>,
 }
 
+/// Scans inline source text in memory across Tree-sitter AST, SAGE rules, secrets, and blind signatures.
+pub fn scan_inline_source(
+    virtual_path: &str,
+    lang: &str,
+    content: &str,
+    blind_sigs: Option<&BlindSignatures>,
+) -> SecurityScanSummary {
+    let norm_path = crate::util::paths::normalize_path(virtual_path);
+    let effective_lang = if lang.trim().is_empty() {
+        detect_language_from_path(Path::new(&norm_path)).unwrap_or("text")
+    } else {
+        lang
+    };
+    let mut findings = Vec::new();
+    findings.extend(scan_source_ast(&norm_path, effective_lang, content));
+    findings.extend(scan_sage_rules(&norm_path, content));
+
+    let (_, secret_hits) = redact_cow(content);
+    for hit in secret_hits {
+        findings.push(UnifiedSecurityFinding {
+            rule_id: format!("toksi.secret.{hit}"),
+            severity: "HIGH".to_string(),
+            cwe: "CWE-798".to_string(),
+            aitech: "AITech-8.2-SecretLeak".to_string(),
+            file: norm_path.clone(),
+            line: 1,
+            message: format!("Hardcoded secret pattern '{hit}' detected"),
+            remediation: "Move secret into OS Keyring or environment variable.".to_string(),
+        });
+    }
+
+    if let Some(sigs) = blind_sigs {
+        findings.extend(scan_file_blind_to_findings(&norm_path, content, sigs));
+    }
+
+    SecurityScanSummary {
+        scanned_files: 1,
+        dependencies_parsed: 0,
+        findings,
+        dependencies: Vec::new(),
+    }
+}
+
 /// Scans a single file or directory across all 41+ Tree-sitter languages and lockfiles.
 pub fn scan_path_security(
     target: &Path,

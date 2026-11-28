@@ -8,7 +8,7 @@ fi
 
 base_dir="$(git rev-parse --show-toplevel 2>/dev/null || true)"
 if [[ -z "${base_dir}" ]]; then
-  echo "❌ Must be run from within a git repository."
+  echo "[FAIL] Must be run from within a git repository."
   exit 1
 fi
 
@@ -16,7 +16,7 @@ log_dir="${base_dir}/.gemini/tmp/async-reviews/pr-${pr_number}/logs"
 
 if [[ ! -d "${log_dir}" ]]; then
   echo "STATUS: NOT_FOUND"
-  echo "❌ No logs found for PR #${pr_number} in ${log_dir}"
+  echo "[FAIL] No logs found for PR #${pr_number} in ${log_dir}"
   exit 0
 fi
 
@@ -42,17 +42,17 @@ for task_info in "${tasks[@]}"; do
   if [[ -f "${exit_file}" ]]; then
     read -r exit_code < "${exit_file}" || exit_code=""
     if [[ "${exit_code}" == "0" ]]; then
-      echo "✅ ${task_name}: SUCCESS"
+      echo "[DONE] ${task_name}: SUCCESS"
     else
-      echo "❌ ${task_name}: FAILED (exit code ${exit_code})"
+      echo "[FAIL] ${task_name}: FAILED (exit code ${exit_code})"
       echo "   Last lines of ${file_path}:"
       tail -n 3 "${file_path}" | sed 's/^/      /' || true
     fi
   elif [[ -f "${file_path}" ]]; then
-    echo "⏳ ${task_name}: RUNNING"
+    echo "? ${task_name}: RUNNING"
     all_done=false
   else
-    echo "➖ ${task_name}: NOT STARTED"
+    echo "? ${task_name}: NOT STARTED"
     all_done=false
   fi
 done

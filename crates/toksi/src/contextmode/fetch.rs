@@ -487,7 +487,7 @@ impl WebFetcher {
         let total_bytes = processed_content.len();
         let preview = if processed_content.len() > FETCH_PREVIEW_LIMIT {
             let mut cut = processed_content.chars().take(FETCH_PREVIEW_LIMIT).collect::<String>();
-            cut.push_str("\n\n... [truncated — use ctx_search() for full content]");
+            cut.push_str("\n\n... [truncated \u{2014} use ctx_search() for full content]");
             cut
         } else {
             processed_content.clone()
@@ -644,7 +644,7 @@ impl WebFetcher {
                             let total_bytes = processed_content.len();
                             let preview = if processed_content.len() > FETCH_PREVIEW_LIMIT {
                                 let mut cut = processed_content.chars().take(FETCH_PREVIEW_LIMIT).collect::<String>();
-                                cut.push_str("\n\n... [truncated — use ctx_search() for full content]");
+                                cut.push_str("\n\n... [truncated \u{2014} use ctx_search() for full content]");
                                 cut
                             } else {
                                 processed_content.clone()
@@ -761,7 +761,7 @@ impl WebFetcher {
         let total_bytes = processed_content.len();
         let preview = if processed_content.len() > FETCH_PREVIEW_LIMIT {
             let mut cut = processed_content.chars().take(FETCH_PREVIEW_LIMIT).collect::<String>();
-            cut.push_str("\n\n... [truncated — use ctx_search() for full content]");
+            cut.push_str("\n\n... [truncated \u{2014} use ctx_search() for full content]");
             cut
         } else {
             processed_content.clone()

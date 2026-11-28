@@ -35,7 +35,7 @@ pub fn cache_warmth_bar(pct: f64) -> String {
     let clamped = pct.clamp(0.0, 100.0);
     let filled = ((clamped / 10.0).round() as usize).min(10);
     let empty = 10 - filled;
-    let bar = format!("[{}{}]", "█".repeat(filled), "░".repeat(empty));
+    let bar = format!("[{}{}]", "\u{2588}".repeat(filled), "\u{2591}".repeat(empty));
     let est_discount = clamped * 0.9;
     format!("{} {:.1}% (est. ~{:.0}% prompt discount)", bar, clamped, est_discount)
 }
@@ -232,13 +232,13 @@ struct ProjectmemCaptureData {
 pub fn projectmem_stats(raw: &str) -> Vec<String> {
     let start = match raw.find('{') {
         Some(idx) => &raw[idx..],
-        None => return vec!["unavailable — no recognized stats output".into()],
+        None => return vec!["unavailable \u{2014} no recognized stats output".into()],
     };
     let Ok(d) = serde_json::from_str::<ProjectmemStatsData>(start) else {
-        return vec!["unavailable — no recognized stats output".into()];
+        return vec!["unavailable \u{2014} no recognized stats output".into()];
     };
     if d.grade.is_empty() {
-        return vec!["unavailable — no recognized stats output".into()];
+        return vec!["unavailable \u{2014} no recognized stats output".into()];
     }
     vec![
         format!("Score: {}/100 ({})", d.score, d.grade),
@@ -303,13 +303,13 @@ struct CodegraphStatsData {
 pub fn codegraph_stats(raw: &str) -> Vec<String> {
     let start = match raw.find('{') {
         Some(idx) => &raw[idx..],
-        None => return vec!["unavailable — no recognized stats output".into()],
+        None => return vec!["unavailable \u{2014} no recognized stats output".into()],
     };
     let Ok(d) = serde_json::from_str::<CodegraphStatsData>(start) else {
-        return vec!["unavailable — no recognized stats output".into()];
+        return vec!["unavailable \u{2014} no recognized stats output".into()];
     };
     if d.files == 0 {
-        return vec!["unavailable — no recognized stats output".into()];
+        return vec!["unavailable \u{2014} no recognized stats output".into()];
     }
 
     let mut rows = vec![
@@ -366,7 +366,7 @@ pub fn rtk_stats(raw: &str) -> Vec<String> {
         }
     }
     if rows.is_empty() {
-        vec!["unavailable — no recognized stats output".into()]
+        vec!["unavailable \u{2014} no recognized stats output".into()]
     } else {
         rows
     }
@@ -599,12 +599,12 @@ mod tests {
     #[test]
     fn test_cache_warmth_bar() {
         let bar_half = cache_warmth_bar(50.0);
-        assert!(bar_half.contains("[█████░░░░░]"));
+        assert!(bar_half.contains("[\u{2588}\u{2588}\u{2588}\u{2588}\u{2588}\u{2591}\u{2591}\u{2591}\u{2591}\u{2591}]"));
         assert!(bar_half.contains("50.0%"));
         assert!(bar_half.contains("45% prompt discount"));
 
         let bar_full = cache_warmth_bar(100.0);
-        assert!(bar_full.contains("[██████████]"));
+        assert!(bar_full.contains("[\u{2588}\u{2588}\u{2588}\u{2588}\u{2588}\u{2588}\u{2588}\u{2588}\u{2588}\u{2588}]"));
         assert!(bar_full.contains("100.0%"));
     }
 }

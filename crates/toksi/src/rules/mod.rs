@@ -22,6 +22,7 @@ pub mod skill_validator;
 pub mod skills_catalog;
 pub mod skills_repo;
 pub mod sync;
+pub use crate::agent_runtime::prompt_router;
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -317,9 +318,9 @@ pub fn render_rules_markdown(rules: &[RuleKind], user_preamble: Option<&str>) ->
         out.push_str("**Skills (apply):**\n");
         for rule in rules {
             match rule {
-                RuleKind::Principles => out.push_str("- Principles — think, simplify, edit surgically, verify.\n"),
-                RuleKind::Caveman => out.push_str("- Response Style (caveman) — terse prose, full technical accuracy.\n"),
-                RuleKind::Ponytail => out.push_str("- Build Discipline (ponytail) — reuse first, write only what must exist.\n"),
+                RuleKind::Principles => out.push_str("- Principles \u{2014} think, simplify, edit surgically, verify.\n"),
+                RuleKind::Caveman => out.push_str("- Response Style (caveman) \u{2014} terse prose, full technical accuracy.\n"),
+                RuleKind::Ponytail => out.push_str("- Build Discipline (ponytail) \u{2014} reuse first, write only what must exist.\n"),
             }
         }
         out.push('\n');

@@ -117,7 +117,7 @@ pub fn run_init(mut opts: InitOptions) -> i32 {
             crate::util::logger::set_quiet(false);
             L.raw("");
             L.raw(&format!(
-                "  {} No compatible agents detected — nothing to wire.",
+                "  {} No compatible agents detected \u{2014} nothing to wire.",
                 C.yellow(Sym::WARN)
             ));
             L.raw(&format!(
@@ -224,7 +224,7 @@ pub fn run_init(mut opts: InitOptions) -> i32 {
     for tool in &install_tools {
         tool_bar.begin(&tool.label);
         if tool_needs_node(tool) && !node_ok {
-            tool_bar.fail("needs Node.js — https://nodejs.org/en/download");
+            tool_bar.fail("needs Node.js \u{2014} https://nodejs.org/en/download");
             failed_tools.insert(tool.id.clone(), true);
             continue;
         }

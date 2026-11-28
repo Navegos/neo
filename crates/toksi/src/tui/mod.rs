@@ -8,6 +8,7 @@
 #![deny(unsafe_code)]
 
 pub mod app;
+pub mod r3bl_engine;
 pub mod views;
 pub mod widgets;
 
@@ -19,7 +20,7 @@ use std::time::Duration;
 
 use crossterm::{
     cursor::{Hide, Show},
-    event::{self, DisableMouseCapture, EnableMouseCapture, Event, KeyEventKind},
+    event::{self, DisableMouseCapture, EnableMouseCapture, Event},
     execute,
     terminal::{disable_raw_mode, enable_raw_mode, EnterAlternateScreen, LeaveAlternateScreen},
 };
@@ -30,6 +31,10 @@ use ratatui::{
 };
 
 pub use app::App;
+pub use r3bl_engine::{
+    sanitize_ui_ascii, FlexBox, FlexConstraint, FlexDirection, GraphicsProtocol, HoverHitMap,
+    InputGateDecision, PixelCharBuffer, R3blSurfaceDocument, RealmFocusTree, WinitInputGate,
+};
 use views::*;
 use widgets::{render_footer, render_header, render_tab_bar};
 
@@ -97,8 +102,10 @@ pub fn run_tui_with_tab(initial_tab: usize) -> i32 {
         {
                 match ev {
                     Event::Key(key) => {
-                        // On Windows, handle both Press and Repeat events
-                        if key.kind == KeyEventKind::Press || key.kind == KeyEventKind::Repeat {
+                        if !matches!(
+                            app.r3bl_gate.evaluate_key(key),
+                            InputGateDecision::RejectReleaseOrBounce
+                        ) {
                             app.handle_key(key);
                         }
                     }
@@ -122,6 +129,51 @@ pub fn run_tui_with_tab(initial_tab: usize) -> i32 {
     0
 }
 
+/// Deterministic ASCII `r3bl_engine` snapshot for `toksi tui --plain` or non-TTY scripts.
+pub fn render_plain_dashboard(initial_tab: usize) -> String {
+    let mut app = App::new();
+    app.current_tab = initial_tab.min(app.tab_names.len().saturating_sub(1));
+    let tab_name = app.tab_names[app.current_tab];
+    let mut doc = R3blSurfaceDocument::new(
+        "toksi tui",
+        format!(
+            "tab=[{}:{}] proxy={} daemon={}",
+            app.current_tab + 1,
+            tab_name,
+            if app.monitor.proxy_up { "UP" } else { "DOWN" },
+            if app.monitor.daemon_up { "OK" } else { "OFF" }
+        ),
+    );
+    doc.hovered_region = app.hovered_region.clone();
+    doc.push_section(
+        "Metrics",
+        vec![
+            r3bl_engine::render_ascii_gauge("Compression", app.monitor.compression_pct, 16),
+            r3bl_engine::render_ascii_gauge("Cache Warmth", app.monitor.cache_warmth_pct, 16),
+            format!(
+                "lifetime_saved={} today_saved={} total_calls={} cost_saved=${:.2}",
+                app.monitor.tokens_saved_lifetime,
+                app.monitor.tokens_saved_today,
+                app.monitor.total_calls,
+                app.monitor.cost_saved_usd
+            ),
+        ],
+    );
+    doc.push_section(
+        "Tabs",
+        app.tab_names
+            .iter()
+            .enumerate()
+            .map(|(i, n)| {
+                let marker = if i == app.current_tab { "*" } else { " " };
+                format!("[{marker}] {}: {n}", i + 1)
+            })
+            .collect(),
+    );
+    doc.footer = "Tabs: [1..0/Tab] | [?] Help | [q] Quit".to_string();
+    doc.render_plain()
+}
+
 fn render_ui(f: &mut Frame, app: &mut App) {
     let size = f.area();
 
@@ -134,6 +186,12 @@ fn render_ui(f: &mut Frame, app: &mut App) {
             Constraint::Length(2), // Bottom Keybindings Footer
         ])
         .split(size);
+
+    app.hover_map.clear();
+    app.hover_map.register("header", "Header Status", chunks[0]);
+    app.hover_map.register("tabs", "Navigation Tabs", chunks[1]);
+    app.hover_map.register("viewport", app.tab_names[app.current_tab], chunks[2]);
+    app.hover_map.register("footer", "Keybindings Footer", chunks[3]);
 
     render_header(f, chunks[0], app);
     render_tab_bar(f, chunks[1], app);

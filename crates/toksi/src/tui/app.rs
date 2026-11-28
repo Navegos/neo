@@ -357,6 +357,8 @@ pub struct SandboxState {
 // App State Container
 // -----------------------------------------------------------------------------
 
+use crate::tui::r3bl_engine::{HoverHitMap, RealmFocusTree, WinitInputGate};
+
 pub struct App {
     pub current_tab: usize,
     pub tab_names: [&'static str; 10],
@@ -365,6 +367,10 @@ pub struct App {
     pub status_message: Option<String>,
     pub status_ticks: usize,
     pub ticks_counter: usize,
+    pub r3bl_gate: WinitInputGate,
+    pub hover_map: HoverHitMap,
+    pub focus_tree: RealmFocusTree,
+    pub hovered_region: Option<String>,
 
     pub proxy_live_flag: Arc<AtomicBool>,
     pub daemon_live_flag: Arc<AtomicBool>,
@@ -450,6 +456,15 @@ impl App {
             status_message: None,
             status_ticks: 0,
             ticks_counter: 0,
+            r3bl_gate: WinitInputGate::default(),
+            hover_map: HoverHitMap::default(),
+            focus_tree: RealmFocusTree::with_nodes(vec![
+                ("header", "Header Status"),
+                ("tabs", "Navigation Tabs"),
+                ("viewport", "Active Tab Viewport"),
+                ("footer", "Keybindings Footer"),
+            ]),
+            hovered_region: None,
             proxy_live_flag,
             daemon_live_flag,
             shutdown_flag,
@@ -583,7 +598,7 @@ impl App {
         self.monitor.proxy_up = self.proxy_live_flag.load(Ordering::Relaxed);
         self.monitor.daemon_up = self.daemon_live_flag.load(Ordering::Relaxed);
 
-        // Non-blocking watch::Receiver snapshot update (<1 µs)
+        // Non-blocking watch::Receiver snapshot update (<1 us)
         if self.snapshot_rx.has_changed().unwrap_or(false) {
             let snap = self.snapshot_rx.borrow_and_update().clone();
             self.apply_snapshot(&snap);
@@ -871,7 +886,7 @@ impl App {
         let in_path = self.agents.items[sel].in_path;
         let label = self.agents.items[sel].label.clone();
         if !in_path {
-            self.set_status(&format!("Fix: '{}' missing from PATH — add binary to PATH", label));
+            self.set_status(&format!("Fix: '{}' missing from PATH \u{2014} add binary to PATH", label));
             return;
         }
         self.config_wire_selected_agent();
@@ -961,7 +976,7 @@ impl App {
             let drill = crate::projectmem::heatmap::generate_file_drilldown(&events, &stat.file);
             for ev in drill.events.iter().take(40) {
                 events_lines.push(format!(
-                    "[{}] {} — {}",
+                    "[{}] {} \u{2014} {}",
                     ev.event_type,
                     ev.timestamp.chars().take(10).collect::<String>(),
                     ev.summary
@@ -1824,7 +1839,22 @@ impl App {
     // -------------------------------------------------------------------------
 
     pub fn handle_mouse(&mut self, mouse: MouseEvent, area: Rect) {
+        if let Some(region) = self.focus_tree.handle_mouse_focus(mouse, &mut self.hover_map) {
+            self.hovered_region = Some(region);
+        } else if matches!(mouse.kind, MouseEventKind::Moved) {
+            let zone = if mouse.row < 2 {
+                "header"
+            } else if mouse.row < 4 {
+                "tabs"
+            } else if mouse.row >= area.height.saturating_sub(2) {
+                "footer"
+            } else {
+                "viewport"
+            };
+            self.hovered_region = Some(zone.to_string());
+        }
         match mouse.kind {
+            MouseEventKind::Moved => {}
             MouseEventKind::ScrollDown => {
                 if self.agents.inspect_mcp.is_some() {
                     if let Some(ref mut m) = self.agents.inspect_mcp {

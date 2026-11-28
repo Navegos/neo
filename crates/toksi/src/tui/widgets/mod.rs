@@ -36,15 +36,21 @@ pub fn render_header(f: &mut Frame, area: Rect, app: &App) {
 
     let now_str = chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string();
 
+    let hover_badge = match app.hovered_region.as_deref() {
+        Some(region) => format!("| hover: {region} "),
+        None => String::new(),
+    };
+
     let header_line = Line::from(vec![
-        Span::styled("⚡ TOKSI ", Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
+        Span::styled("* TOKSI ", Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
         Span::styled(format!("v{} ", toksi_version()), Style::default().fg(Color::DarkGray)),
-        Span::raw("│ "),
+        Span::raw("| "),
         proxy_status,
         daemon_status,
-        Span::raw("│ "),
+        Span::raw("| "),
         Span::styled(format!("cwd: {} ", app.cwd_display), Style::default().fg(Color::DarkGray)),
-        Span::raw("│ "),
+        Span::styled(hover_badge, Style::default().fg(Color::Yellow)),
+        Span::raw("| "),
         Span::styled(now_str, Style::default().fg(Color::White)),
     ]);
 
@@ -81,7 +87,7 @@ pub fn render_tab_bar(f: &mut Frame, area: Rect, app: &App) {
         .select(app.current_tab)
         .block(Block::default().borders(Borders::BOTTOM).border_style(Style::default().fg(Color::DarkGray)))
         .highlight_style(Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD))
-        .divider(Span::styled(" │ ", Style::default().fg(Color::DarkGray)));
+        .divider(Span::styled(" \u{2502} ", Style::default().fg(Color::DarkGray)));
 
     f.render_widget(tabs, area);
 }
@@ -177,7 +183,7 @@ pub fn render_footer(f: &mut Frame, area: Rect, app: &App) {
     keys.push(Span::raw(":Quit"));
 
     if let Some(ref msg) = app.status_message {
-        keys.push(Span::raw(" │ "));
+        keys.push(Span::raw(" \u{2502} "));
         keys.push(Span::styled(msg, Style::default().fg(Color::Green)));
     }
 

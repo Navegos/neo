@@ -5,7 +5,7 @@
 // created: 2026-11-13
 // lastModified: 2026-11-16
 
-//! SmartCrusher — statistical JSON array compressor that preserves first/last items,
+//! SmartCrusher --- statistical JSON array compressor that preserves first/last items,
 //! error/anomaly records, and stores the full original array in `CcrStore` under `<<ccr:HASH>>`.
 
 use serde_json::{json, Value};

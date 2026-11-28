@@ -9,19 +9,19 @@ Cursor-specific agent configuration: hooks, rules, skills, and worktree setup.
 
 ```
 .cursor/
-├── hooks.json          # Hook registrations for Cursor (mirrors .claude/settings.json for Claude Code)
-├── worktrees.json      # Points to the agent-neutral worktree setup script
-├── commands@           # Symlink to ../.agents/commands
-├── hooks/
-│   └── enforce-signoff.sh@  # Symlink to the shared signing hook
-├── rules/              # Always-apply and requestable context rules (.mdc files)
-│   ├── agent-markdown-style.mdc   # alwaysApply -- markdown and docstring style conventions
-│   ├── agent-commands.mdc         # alwaysApply -- maps task keywords to .agents/commands/ files
-│   ├── repo-navigation.mdc        # requestable -- repo layout, skills, tests, config files
-│   └── writing-docs.mdc           # requestable -- documentation writing conventions
-├── agents/             # Named subagent persona definitions
-│   └── verifier.md     # Skeptical verification agent (fast model, run after task completion)
-└── skills/             # Empty -- Cursor discovers skills directly from .agents/skills/
+|-- hooks.json          # Hook registrations for Cursor (mirrors .claude/settings.json for Claude Code)
+|-- worktrees.json      # Points to the agent-neutral worktree setup script
+|-- commands@           # Symlink to ../.agents/commands
+|-- hooks/
+|   `-- enforce-signoff.sh@  # Symlink to the shared signing hook
+|-- rules/              # Always-apply and requestable context rules (.mdc files)
+|   |-- agent-markdown-style.mdc   # alwaysApply -- markdown and docstring style conventions
+|   |-- agent-commands.mdc         # alwaysApply -- maps task keywords to .agents/commands/ files
+|   |-- repo-navigation.mdc        # requestable -- repo layout, skills, tests, config files
+|   `-- writing-docs.mdc           # requestable -- documentation writing conventions
+|-- agents/             # Named subagent persona definitions
+|   `-- verifier.md     # Skeptical verification agent (fast model, run after task completion)
+`-- skills/             # Empty -- Cursor discovers skills directly from .agents/skills/
 ```
 
 ## hooks.json

@@ -173,7 +173,7 @@ pub fn run_learn(args: &[String]) -> i32 {
                         println!();
                     }
                 } else {
-                    println!("{} No repeated command mistakes or corrections detected.", C.green("✓"));
+                    println!("{} No repeated command mistakes or corrections detected.", C.green("\u{2713}"));
                 }
             }
             0

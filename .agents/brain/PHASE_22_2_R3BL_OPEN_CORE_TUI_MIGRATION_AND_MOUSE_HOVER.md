@@ -1,6 +1,6 @@
 # Phase 22.2: `r3bl-open-core` (`r3bl_tui`) TUI Migration & `winit`-Style Mouse/Keyboard Ergonomics
 
-> **Status (Wave 22 / v9.0 Audit):** `[DEEP-RESEARCH-DONE]` `[PLAN-DONE]` `[PLAN-UNIMPLEMENTED]` `[SOURCE-CODE-NOT-IMPLEMENTED]`
+> **Status (Wave 22 / v9.0):** `[DEEP-RESEARCH-DONE]` `[PLAN-DONE]` `[PLAN-IMPLEMENTED]` `[PLAN-FIXED]` `[SOURCE-CODE-IMPLEMENTED-AND-FULLY-COMPLETE]`
 
 ## Ready-to-Run Chat Prompt
 ```markdown

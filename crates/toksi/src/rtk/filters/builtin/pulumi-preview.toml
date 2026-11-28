@@ -35,7 +35,7 @@ View in Browser (Ctrl+O): https://app.pulumi.com/org/my-proj/dev/previews/abc123
 
      Type                          Name              Plan
  +   pulumi:pulumi:Stack           my-proj-dev       create
- +   └─ aws:s3:Bucket              my-bucket         create
+ +   `- aws:s3:Bucket              my-bucket         create
 
 Resources:
     + 2 to create
@@ -43,7 +43,7 @@ Resources:
 Duration: 3s
 """
 expected = """ +   pulumi:pulumi:Stack           my-proj-dev       create
- +   └─ aws:s3:Bucket              my-bucket         create
+ +   `- aws:s3:Bucket              my-bucket         create
 Resources:
     + 2 to create"""
 

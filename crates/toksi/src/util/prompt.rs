@@ -105,14 +105,14 @@ pub fn select_one(question: &str, options: &[SelectOption]) -> String {
 
     let mut cursor = selected;
     let mut first = true;
-    let dot = pick("●", "*");
-    let divider = pick("─", "-");
+    let dot = pick("\u{25CF}", "*");
+    let divider = pick("\u{2500}", "-");
     let divider_w = 60usize;
-    let ptr = pick("❯", ">");
+    let ptr = pick("\u{276F}", ">");
     let key_arrow = format!(
         "{}{}{}{}",
-        C.orange("↑/↓"),
-        C.dim(" move · "),
+        C.orange("\u{2191}/\u{2193}"),
+        C.dim(" move \u{00B7} "),
         C.orange("<enter>"),
         C.dim(" confirm")
     );
@@ -146,7 +146,7 @@ pub fn select_one(question: &str, options: &[SelectOption]) -> String {
             };
             println!(
                 "{}{} {}  {}{}",
-                C.dim("│   "),
+                C.dim("\u{2502}   "),
                 mark,
                 box_glyph,
                 label,
@@ -204,9 +204,9 @@ pub fn select_one(question: &str, options: &[SelectOption]) -> String {
 fn settle_select_one(question: &str, options: &[SelectOption], chosen: usize) {
     let height = options.len() + 3;
     print!("\x1b[{}A\x1b[0J", height);
-    let corner = pick("├─ ", "+- ");
-    let stem = C.dim(pick("│   ", "|   "));
-    let bul = pick("│", "|");
+    let corner = pick("\u{251C}\u{2500} ", "+- ");
+    let stem = C.dim(pick("\u{2502}   ", "|   "));
+    let bul = pick("\u{2502}", "|");
     println!("{}{}", C.dim(corner), C.bold(question));
     for (i, o) in options.iter().enumerate() {
         let (mark, label) = if i == chosen {
@@ -228,9 +228,9 @@ fn settle_select_one(question: &str, options: &[SelectOption], chosen: usize) {
 fn settle_multi_select(question: &str, items: &[MultiSelectOption]) {
     let height = items.len() + 3;
     print!("\x1b[{}A\x1b[0J", height);
-    let corner = pick("├─ ", "+- ");
-    let stem = C.dim(pick("│   ", "|   "));
-    let bul = pick("│", "|");
+    let corner = pick("\u{251C}\u{2500} ", "+- ");
+    let stem = C.dim(pick("\u{2502}   ", "|   "));
+    let bul = pick("\u{2502}", "|");
 
     let label_w = items
         .iter()
@@ -256,7 +256,7 @@ fn settle_multi_select(question: &str, items: &[MultiSelectOption]) {
             (
                 C.green(SYM.selected()),
                 C.green(&C.bold(&it.label)),
-                format!("{}{}  ", C.green(&C.bold("✓ ")), C.green("[READY]")),
+                format!("{}{}  ", C.green(&C.bold("\u{2713} ")), C.green("[READY]")),
             )
         } else {
             (
@@ -330,20 +330,20 @@ pub fn multi_select(question: &str, options: &[MultiSelectOption]) -> Vec<String
         .max()
         .unwrap_or(0);
 
-    let dot = pick("●", "*");
-    let divider = pick("─", "-");
+    let dot = pick("\u{25CF}", "*");
+    let divider = pick("\u{2500}", "-");
     let divider_w = 60usize;
-    let ptr = pick("❯", ">");
-    let check_mark = "✓";
+    let ptr = pick("\u{276F}", ">");
+    let check_mark = "\u{2713}";
     let tag_pad = "  ";
     let key_hint = format!(
         "  {}{}{}{}{}{}{}{}",
-        C.orange("↑/↓"),
-        C.dim(" move · "),
+        C.orange("\u{2191}/\u{2193}"),
+        C.dim(" move \u{00B7} "),
         C.orange("<space>"),
-        C.dim(" select · "),
+        C.dim(" select \u{00B7} "),
         C.orange("<a>"),
-        C.dim(" all · "),
+        C.dim(" all \u{00B7} "),
         C.orange("<enter>"),
         C.dim(" confirm")
     );
@@ -406,7 +406,7 @@ pub fn multi_select(question: &str, options: &[MultiSelectOption]) -> Vec<String
 
             b.push_str(&format!(
                 "{}{}{}  {}{}  {}{}\r\n",
-                C.dim("│   "),
+                C.dim("\u{2502}   "),
                 ptr_col,
                 box_glyph,
                 label,

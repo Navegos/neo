@@ -395,7 +395,7 @@ pub fn append_checkpoint_event(
             .open(&events_file)?;
     }
     let (summary, _) = redact(&format!(
-        "PlanCheckpoint '{}' ({:?}): step {}/{} — {}",
+        "PlanCheckpoint '{}' ({:?}): step {}/{} \u{2014} {}",
         checkpoint.plan_id,
         checkpoint.status,
         checkpoint.current_step,
@@ -413,32 +413,38 @@ pub fn validate_dirty_tree_and_plugins(
     root: Option<&Path>,
     checkpoint: &PlanCheckpoint,
 ) -> ResumePreflightReport {
-    let repo_root = find_repo_root(root);
     let mut dirty_mismatches = Vec::new();
-    for (rel, expected_sha) in &checkpoint.dirty_files_sha256 {
-        let full = repo_root.join(rel);
-        match compute_file_sha256(&full) {
-            Some(actual) if actual == *expected_sha => {}
-            Some(actual) => dirty_mismatches.push(format!(
-                "{} (expected={}, actual={})",
-                normalize_path(rel),
-                &expected_sha[..expected_sha.len().min(8)],
-                &actual[..actual.len().min(8)]
-            )),
-            None => dirty_mismatches.push(format!("{} (missing on disk)", normalize_path(rel))),
+    if !checkpoint.dirty_files_sha256.is_empty() {
+        let repo_root = find_repo_root(root);
+        for (rel, expected_sha) in &checkpoint.dirty_files_sha256 {
+            let full = repo_root.join(rel);
+            match compute_file_sha256(&full) {
+                Some(actual) if actual == *expected_sha => {}
+                Some(actual) => dirty_mismatches.push(format!(
+                    "{} (expected={}, actual={})",
+                    normalize_path(rel),
+                    &expected_sha[..expected_sha.len().min(8)],
+                    &actual[..actual.len().min(8)]
+                )),
+                None => {
+                    dirty_mismatches.push(format!("{} (missing on disk)", normalize_path(rel)))
+                }
+            }
         }
     }
 
-    let registry = crate::plugins::global_plugin_registry();
-    let loaded = registry.list();
     let mut verified_plugins = Vec::new();
     let mut missing_plugins = Vec::new();
-    for pid in &checkpoint.active_plugins {
-        let base_id = pid.split('@').next().unwrap_or(pid);
-        if loaded.iter().any(|p| p.manifest.id == base_id && p.is_enabled) {
-            verified_plugins.push(pid.clone());
-        } else {
-            missing_plugins.push(pid.clone());
+    if !checkpoint.active_plugins.is_empty() {
+        let registry = crate::plugins::global_plugin_registry();
+        let loaded = registry.list();
+        for pid in &checkpoint.active_plugins {
+            let base_id = pid.split('@').next().unwrap_or(pid);
+            if loaded.iter().any(|p| p.manifest.id == base_id && p.is_enabled) {
+                verified_plugins.push(pid.clone());
+            } else {
+                missing_plugins.push(pid.clone());
+            }
         }
     }
 

@@ -646,7 +646,7 @@ mod tests {
 
     #[test]
     fn test_filter_black() {
-        let raw = "reformatted /path/to/script.py\nAll done! ✨ 🍰 ✨\n1 file reformatted, 3 files left unchanged.\n";
+        let raw = "reformatted /path/to/script.py\nAll done! \u{2728} \u{1F370} \u{2728}\n1 file reformatted, 3 files left unchanged.\n";
         let out = filter_black(raw, 0);
         assert_eq!(out, "black: 1 file reformatted, 3 files left unchanged.");
     }

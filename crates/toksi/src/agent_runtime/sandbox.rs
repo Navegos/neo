@@ -596,7 +596,7 @@ pub fn global_sandbox_manager() -> Arc<SandboxManager> {
 }
 
 /// Executes a simple safe command directly via `Command` only when explicitly bypassing `toksi-sys`
-/// is not needed — kept private to avoid unused import warnings on all targets.
+/// is not needed --- kept private to avoid unused import warnings on all targets.
 #[allow(dead_code)]
 fn _command_exists(cmd: &str) -> bool {
     Command::new(cmd).arg("--version").output().is_ok()

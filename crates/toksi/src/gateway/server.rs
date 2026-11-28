@@ -165,7 +165,7 @@ impl GatewayServer {
                 res = listener.accept() => {
                     match res {
                         Ok((stream, _)) => {
-                            // TCP_NODELAY: disable Nagle's algorithm for sub-10µs latency overhead
+                            // TCP_NODELAY: disable Nagle's algorithm for sub-10us latency overhead
                             let _ = stream.set_nodelay(true);
                             let orch = self.orchestrator.clone();
                             let port = self.port;
@@ -382,9 +382,28 @@ fn extract_auth_key(req: &ParsedHttpRequest) -> Option<String> {
     None
 }
 
-fn infer_provider_from_model(model: &str, default_provider: crate::gateway::providers::ProviderId) -> crate::gateway::providers::ProviderId {
+fn strip_model_provider_prefix(
+    model: &str,
+) -> (Option<crate::gateway::providers::ProviderId>, &str) {
     use crate::gateway::providers::ProviderId;
-    let m = model.to_lowercase();
+    if let Some((prefix, rest)) = model.split_once('/')
+        && let Some(pid) = ProviderId::from_name(prefix)
+    {
+        return (Some(pid), rest);
+    }
+    (None, model)
+}
+
+fn infer_provider_from_model(
+    model: &str,
+    default_provider: crate::gateway::providers::ProviderId,
+) -> crate::gateway::providers::ProviderId {
+    use crate::gateway::providers::ProviderId;
+    let (explicit_prefix, bare) = strip_model_provider_prefix(model);
+    if let Some(pid) = explicit_prefix {
+        return pid;
+    }
+    let m = bare.to_lowercase();
     if m.starts_with("claude") {
         ProviderId::Anthropic
     } else if m.starts_with("gemini") {
@@ -404,6 +423,40 @@ fn infer_provider_from_model(model: &str, default_provider: crate::gateway::prov
     } else {
         default_provider
     }
+}
+
+fn common_prefix_len(a: &str, b: &str) -> usize {
+    a.bytes()
+        .zip(b.bytes())
+        .take_while(|(x, y)| x.eq_ignore_ascii_case(y))
+        .count()
+}
+
+fn gateway_error_json_bytes(
+    message: &str,
+    err_type: &str,
+    model: &str,
+    candidates: &[crate::gateway::router::RouteCandidate],
+) -> Vec<u8> {
+    let attempted: Vec<Value> = candidates
+        .iter()
+        .map(|c| {
+            json!({
+                "provider": c.provider.as_str(),
+                "model": c.model,
+                "priority": c.priority,
+            })
+        })
+        .collect();
+    let body = json!({
+        "error": {
+            "message": message,
+            "type": err_type,
+            "requested_model": model,
+            "attempted_routes": attempted,
+        }
+    });
+    serde_json::to_vec(&body).unwrap_or_default()
 }
 
 fn error_json_bytes(message: &str, err_type: &str) -> Vec<u8> {
@@ -519,7 +572,7 @@ async fn stream_gateway_request(
             Ok(())
         }
         Err(e) => {
-            let err = error_json_bytes(&e, "upstream_gateway_error");
+            let err = gateway_error_json_bytes(&e, "upstream_gateway_error", &model, &candidates);
             write_http_response(
                 stream,
                 502,
@@ -579,17 +632,38 @@ fn routing_policy_for_request(
     }
 }
 
-fn resolve_candidates_for_request(
-    req: &ParsedHttpRequest,
+fn build_candidate_from_profile(
+    pid: crate::gateway::providers::ProviderId,
+    p: &crate::db::ByokProfileRecord,
+) -> crate::gateway::router::RouteCandidate {
+    let mut cand = crate::gateway::router::RouteCandidate::for_provider(pid, &p.model_id);
+    cand.priority = p.priority.max(0) as u32;
+    let trimmed_base = p.base_url.trim();
+    if !trimmed_base.is_empty() {
+        cand.base_url = Some(trimmed_base.trim_end_matches('/').to_string());
+    }
+    cand
+}
+
+/// Resolve ordered route candidates using 4-tier matching:
+/// 1) explicit provider override;
+/// 2) exact / wildcard match in active DB BYOK profiles;
+/// 3) longest canonical model prefix + provider-family match in active BYOK profiles;
+/// 4) priority-ordered active BYOK cascade fallback, or inferred default provider.
+pub fn resolve_candidates_for_model(
+    explicit_provider: Option<&str>,
     model: &str,
     default_provider: crate::gateway::providers::ProviderId,
 ) -> Vec<crate::gateway::router::RouteCandidate> {
     use crate::gateway::providers::ProviderId;
     use crate::gateway::router::RouteCandidate;
-    if let Some(explicit) = header_value(req, "x-toksi-provider").and_then(ProviderId::from_name) {
-        return vec![RouteCandidate::for_provider(explicit, model)];
+
+    let (_, bare_model) = strip_model_provider_prefix(model);
+    if let Some(explicit) = explicit_provider.and_then(ProviderId::from_name) {
+        return vec![RouteCandidate::for_provider(explicit, bare_model)];
     }
-    let mut candidates = Vec::new();
+
+    let mut active_profiles = Vec::new();
     if let Ok(arc) = crate::db::shared_db()
         && let Ok(db) = arc.lock()
         && let Ok(profiles) = db.list_byok_profiles()
@@ -597,23 +671,73 @@ fn resolve_candidates_for_request(
         for p in profiles {
             if p.is_active
                 && let Some(pid) = ProviderId::from_name(&p.provider_id)
-                && (p.model_id == model || model == "default" || model.is_empty())
             {
-                let mut cand = RouteCandidate::for_provider(pid, &p.model_id);
-                cand.priority = p.priority.max(0) as u32;
-                let trimmed_base = p.base_url.trim();
-                if !trimmed_base.is_empty() {
-                    cand.base_url = Some(trimmed_base.trim_end_matches('/').to_string());
-                }
-                candidates.push(cand);
+                active_profiles.push((pid, p));
             }
         }
     }
+    active_profiles.sort_by_key(|(_, p)| p.priority);
+
+    let wildcard = model == "default" || model == "toksi-auto" || model.is_empty();
+    let mut candidates = Vec::new();
+    for (pid, p) in &active_profiles {
+        let (_, prof_bare) = strip_model_provider_prefix(&p.model_id);
+        if wildcard
+            || p.model_id.eq_ignore_ascii_case(model)
+            || prof_bare.eq_ignore_ascii_case(bare_model)
+        {
+            candidates.push(build_candidate_from_profile(*pid, p));
+        }
+    }
+
+    if candidates.is_empty() && !wildcard {
+        let mut prefix_matches: Vec<(usize, i64, RouteCandidate)> = Vec::new();
+        let req_lower = bare_model.to_ascii_lowercase();
+        for (pid, p) in &active_profiles {
+            let (_, prof_bare) = strip_model_provider_prefix(&p.model_id);
+            let prof_lower = prof_bare.to_ascii_lowercase();
+            let shared = common_prefix_len(&req_lower, &prof_lower);
+            if shared >= 4 && (req_lower.starts_with(&prof_lower) || prof_lower.starts_with(&req_lower) || shared >= 6) {
+                prefix_matches.push((shared, i64::from(p.priority), build_candidate_from_profile(*pid, p)));
+            }
+        }
+        prefix_matches.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
+        for (_, _, cand) in prefix_matches {
+            candidates.push(cand);
+        }
+    }
+
+    let inferred = infer_provider_from_model(model, default_provider);
     if candidates.is_empty() {
-        let primary = infer_provider_from_model(model, default_provider);
-        candidates.push(RouteCandidate::for_provider(primary, model));
+        for (pid, p) in &active_profiles {
+            if *pid == inferred {
+                candidates.push(build_candidate_from_profile(*pid, p));
+            }
+        }
+    }
+
+    if candidates.is_empty() && !active_profiles.is_empty() {
+        for (pid, p) in &active_profiles {
+            candidates.push(build_candidate_from_profile(*pid, p));
+        }
+    }
+
+    if candidates.is_empty() {
+        candidates.push(RouteCandidate::for_provider(inferred, bare_model));
     }
     candidates
+}
+
+fn resolve_candidates_for_request(
+    req: &ParsedHttpRequest,
+    model: &str,
+    default_provider: crate::gateway::providers::ProviderId,
+) -> Vec<crate::gateway::router::RouteCandidate> {
+    resolve_candidates_for_model(
+        header_value(req, "x-toksi-provider"),
+        model,
+        default_provider,
+    )
 }
 
 async fn handle_openai_chat_completions(
@@ -675,7 +799,10 @@ async fn handle_openai_chat_completions(
                 (200, serde_json::to_vec(&resp).unwrap_or_default())
             }
         }
-        Err(e) => (502, error_json_bytes(&e, "upstream_gateway_error")),
+        Err(e) => (
+            502,
+            gateway_error_json_bytes(&e, "upstream_gateway_error", &model, &candidates),
+        ),
     }
 }
 
@@ -726,7 +853,10 @@ async fn handle_openai_responses(
             let formatted = crate::gateway::compat::chat_to_responses_json(&source, &model);
             (200, serde_json::to_vec(&formatted).unwrap_or_default())
         }
-        Err(e) => (502, error_json_bytes(&e, "upstream_gateway_error")),
+        Err(e) => (
+            502,
+            gateway_error_json_bytes(&e, "upstream_gateway_error", &model, &candidates),
+        ),
     }
 }
 
@@ -865,7 +995,10 @@ async fn handle_anthropic_messages(
                 (200, serde_json::to_vec(&resp).unwrap_or_default())
             }
         }
-        Err(e) => (502, error_json_bytes(&e, "upstream_gateway_error")),
+        Err(e) => (
+            502,
+            gateway_error_json_bytes(&e, "upstream_gateway_error", &model, &candidates),
+        ),
     }
 }
 
@@ -966,6 +1099,9 @@ async fn handle_gemini_models(
                 (200, serde_json::to_vec(&resp).unwrap_or_default())
             }
         }
-        Err(e) => (502, error_json_bytes(&e, "upstream_gateway_error")),
+        Err(e) => (
+            502,
+            gateway_error_json_bytes(&e, "upstream_gateway_error", &model, &candidates),
+        ),
     }
 }

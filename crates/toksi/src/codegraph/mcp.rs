@@ -83,12 +83,12 @@ pub fn handle_mcp_message_with_root(req: &Value, default_root: Option<&str>) -> 
                     "tools": [
                         {
                             "name": "codegraph_explore",
-                            "description": "PRIMARY TOOL — call FIRST for almost any question OR before an edit: how does X work, architecture, a bug, where/what is X, surveying an area, or the symbols you are about to change. Returns verbatim source of relevant symbols grouped by file in ONE call plus call paths.",
+                            "description": "PRIMARY TOOL \u{2014} call FIRST for almost any question OR before an edit: how does X work, architecture, a bug, where/what is X, surveying an area, or the symbols you are about to change. Returns verbatim source of relevant symbols grouped by file in ONE call plus call paths.",
                             "inputSchema": {
                                 "type": "object",
                                 "properties": {
                                     "query": { "type": "string", "description": "Symbol names, file names, or short code terms to explore." },
-                                    "maxFiles": { "type": "number", "description": "Maximum number of files to return source from, 1–20. Defaults to 5." },
+                                    "maxFiles": { "type": "number", "description": "Maximum number of files to return source from, 1\u{2013}20. Defaults to 5." },
                                     "projectPath": { "type": "string", "description": "Optional project root path." }
                                 },
                                 "required": ["query"]
@@ -101,7 +101,7 @@ pub fn handle_mcp_message_with_root(req: &Value, default_root: Option<&str>) -> 
                                 "type": "object",
                                 "properties": {
                                     "symbol": { "type": "string", "description": "Symbol name or node id to analyze." },
-                                    "depth": { "type": "number", "description": "Traversal depth, 1–10. Defaults to 2." },
+                                    "depth": { "type": "number", "description": "Traversal depth, 1\u{2013}10. Defaults to 2." },
                                     "projectPath": { "type": "string", "description": "Optional project root path." }
                                 },
                                 "required": ["symbol"]
@@ -178,7 +178,7 @@ pub fn handle_mcp_message_with_root(req: &Value, default_root: Option<&str>) -> 
                                 "type": "object",
                                 "properties": {
                                     "symbol": { "type": "string", "description": "Trait, interface, protocol, or class name." },
-                                    "depth": { "type": "number", "description": "Subclass traversal depth, 1–6. Defaults to 2." },
+                                    "depth": { "type": "number", "description": "Subclass traversal depth, 1\u{2013}6. Defaults to 2." },
                                     "projectPath": { "type": "string", "description": "Optional project root path." }
                                 },
                                 "required": ["symbol"]
@@ -892,7 +892,7 @@ pub(crate) fn handle_files(cg: &CodeGraph, args: &Value) -> String {
             out.push_str(&format!("## {} ({} files)\n", pkg, pkg_files.len()));
             for (file, lang, sym_count) in pkg_files {
                 let test_tag = if walker::is_test_file(&file) { " [test]" } else { "" };
-                out.push_str(&format!("- `{}` [{}]{} — {} symbols\n", file, lang, test_tag, sym_count));
+                out.push_str(&format!("- `{}` [{}]{} \u{2014} {} symbols\n", file, lang, test_tag, sym_count));
             }
             out.push('\n');
         }
@@ -902,7 +902,7 @@ pub(crate) fn handle_files(cg: &CodeGraph, args: &Value) -> String {
     let mut out = format!("# Indexed Files ({})\n\n", files.len());
     for (file, lang, sym_count) in files {
         let test_tag = if walker::is_test_file(&file) { " [test]" } else { "" };
-        out.push_str(&format!("- `{}` [{}]{} — {} symbols\n", file, lang, test_tag, sym_count));
+        out.push_str(&format!("- `{}` [{}]{} \u{2014} {} symbols\n", file, lang, test_tag, sym_count));
     }
     out
 }

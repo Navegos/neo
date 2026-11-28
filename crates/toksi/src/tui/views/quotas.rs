@@ -37,7 +37,7 @@ pub fn render_quotas_view(f: &mut Frame, area: Rect, app: &App) {
                 format!("{} ", app.headroom.quota_windows.len()),
                 Style::default().fg(Color::Green).add_modifier(Modifier::BOLD),
             ),
-            Span::styled("│ BYOK Port: ", Style::default().fg(Color::DarkGray)),
+            Span::styled("\u{2502} BYOK Port: ", Style::default().fg(Color::DarkGray)),
             Span::styled(
                 format!(":{}", app.headroom.byok_port),
                 Style::default().fg(Color::Cyan),
@@ -49,12 +49,12 @@ pub fn render_quotas_view(f: &mut Frame, area: Rect, app: &App) {
                 format!("{} ", app.headroom.rate_limit_429_count),
                 Style::default().fg(Color::White),
             ),
-            Span::styled("│ 5xx Reroutes: ", Style::default().fg(Color::Yellow)),
+            Span::styled("\u{2502} 5xx Reroutes: ", Style::default().fg(Color::Yellow)),
             Span::styled(
                 format!("{} ", app.headroom.reroute_count),
                 Style::default().fg(Color::White),
             ),
-            Span::styled("│ Press [r] to refresh quota windows", Style::default().fg(Color::DarkGray)),
+            Span::styled("\u{2502} Press [r] to refresh quota windows", Style::default().fg(Color::DarkGray)),
         ]),
     ];
     f.render_widget(

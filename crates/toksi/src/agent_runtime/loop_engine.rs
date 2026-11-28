@@ -135,7 +135,7 @@ impl AgentRuntimeEngine {
     pub fn effective_chat_completions_url(&self) -> String {
         let base = self.gateway_base_url.clone().unwrap_or_else(|| {
             let ports = crate::config::resolved_ports();
-            format!("http://127.0.0.1:{}/v1", ports.ai_gateway)
+            format!("http://127.0.0.1:{}/v1", ports.headroom_proxy)
         });
         let trimmed = base.trim_end_matches('/');
         if trimmed.ends_with("/chat/completions") {
@@ -145,6 +145,60 @@ impl AgentRuntimeEngine {
         } else {
             format!("{trimmed}/v1/chat/completions")
         }
+    }
+
+    /// Resolve effective model ID against active BYOK profiles in SQLite before routing.
+    pub fn resolve_effective_model(&self, configured_model: &str) -> String {
+        let bare = configured_model
+            .split_once('/')
+            .map(|(_, m)| m)
+            .unwrap_or(configured_model)
+            .trim();
+        if let Ok(arc) = crate::db::shared_db()
+            && let Ok(db) = arc.lock()
+            && let Ok(mut profiles) = db.list_byok_profiles()
+        {
+            profiles.sort_by_key(|p| p.priority);
+            if let Some(exact) = profiles.iter().find(|p| {
+                p.is_active && (p.model_id == configured_model || p.model_id == bare)
+            }) {
+                return exact.model_id.clone();
+            }
+            if let Some(first_active) = profiles.iter().find(|p| p.is_active) {
+                return first_active.model_id.clone();
+            }
+        }
+        bare.to_string()
+    }
+
+    /// Run in-process native SAST checks against workspace or target path for <toksi-siagent>.
+    pub fn run_sast_check_on_workspace(
+        &self,
+        target: Option<&std::path::Path>,
+    ) -> crate::security::analyzer::SecurityScanSummary {
+        let root = target.unwrap_or(&self.workspace_root);
+        crate::security::analyzer::scan_path_security(root, None)
+    }
+
+    /// Run inline native SAST check for `<toksi-siagent>` pre/post tool execution parity.
+    pub fn run_sast_check_inline(
+        &self,
+        virtual_path: &str,
+        lang: &str,
+        content: &str,
+    ) -> crate::security::analyzer::SecurityScanSummary {
+        crate::security::analyzer::scan_inline_source(virtual_path, lang, content, None)
+    }
+
+    fn git_context_headers(&self) -> Vec<(String, String)> {
+        let mut hdrs = Vec::new();
+        if let Some(snap) = crate::tools::git_engineer::inspect_repo(&self.workspace_root) {
+            hdrs.push(("x-toksi-repo".to_string(), snap.role.as_str().to_string()));
+            if let Some(branch) = snap.branch {
+                hdrs.push(("x-toksi-branch".to_string(), branch));
+            }
+        }
+        hdrs
     }
 
     pub fn run_single_shot(&mut self, prompt: &str) -> Result<RuntimeRunReport, String> {
@@ -196,8 +250,9 @@ impl AgentRuntimeEngine {
         let _cp_idx = self.pending_queue.checkpoint();
 
         let mode_spec = resolve_mode_spec(self.active_mode);
+        let effective_model = self.resolve_effective_model(&mode_spec.primary_model);
         let mut payload = json!({
-            "model": mode_spec.primary_model,
+            "model": effective_model,
             "mode": mode_spec.mode_id,
             "messages": [
                 { "role": "user", "content": prompt }
@@ -205,7 +260,7 @@ impl AgentRuntimeEngine {
         });
         apply_sampling_params_to_payload(
             "gateway",
-            &mode_spec.primary_model,
+            &effective_model,
             self.active_effort,
             &SamplingParams {
                 temperature: mode_spec.temperature,
@@ -214,13 +269,14 @@ impl AgentRuntimeEngine {
             },
             &mut payload,
         );
-        let headers = vec![
+        let mut headers = vec![
             (
                 "x-toksi-effort".to_string(),
                 self.active_effort.as_str().to_string(),
             ),
             ("x-toksi-mode".to_string(), mode_spec.mode_id.clone()),
         ];
+        headers.extend(self.git_context_headers());
         let stats = self
             .headroom
             .compress_json_payload("/v1/chat/completions", &headers, &mut payload);
@@ -315,6 +371,8 @@ impl AgentRuntimeEngine {
             .build()
             .map_err(|e| format!("Failed building swarm HTTP client: {e}"))?;
         let mode_spec = resolve_mode_spec(self.active_mode);
+        let effective_model = self.resolve_effective_model(&mode_spec.primary_model);
+        let git_hdrs = self.git_context_headers();
         let mut joined = Vec::new();
         for wave in waves {
             for node in wave {
@@ -322,7 +380,7 @@ impl AgentRuntimeEngine {
                     return Err("Swarm interrupted cleanly".to_string());
                 }
                 let mut payload = json!({
-                    "model": mode_spec.primary_model,
+                    "model": effective_model,
                     "mode": mode_spec.mode_id,
                     "messages": [{
                         "role": "user",
@@ -331,7 +389,7 @@ impl AgentRuntimeEngine {
                 });
                 apply_sampling_params_to_payload(
                     "gateway",
-                    &mode_spec.primary_model,
+                    &effective_model,
                     self.active_effort,
                     &SamplingParams {
                         temperature: mode_spec.temperature,
@@ -340,10 +398,14 @@ impl AgentRuntimeEngine {
                     },
                     &mut payload,
                 );
-                let resp = client
+                let mut req = client
                     .post(&url)
                     .header("x-toksi-effort", self.active_effort.as_str())
-                    .header("x-toksi-mode", &mode_spec.mode_id)
+                    .header("x-toksi-mode", &mode_spec.mode_id);
+                for (hk, hv) in &git_hdrs {
+                    req = req.header(hk, hv);
+                }
+                let resp = req
                     .json(&payload)
                     .send()
                     .await
@@ -561,30 +623,38 @@ impl AgentRuntimeEngine {
             .ok_or_else(|| format!("Gateway reply at {url} missing choices[0].message.content"))
     }
 
-    /// Dispatches a prompt from `_worker siagent` IPC server to the live local AI Gateway.
-    /// Fails closed cleanly when no gateway or provider runtime is reachable.
+    /// Dispatches a prompt from `_worker siagent` IPC server through central Headroom proxy (`:8787`).
+    /// Fails closed cleanly when no Headroom/gateway or provider runtime is reachable.
     pub fn dispatch_remote_siagent_prompt(&self, prompt: &str, mode: &str) -> Result<String, String> {
         if prompt.trim().is_empty() {
             return Err("Empty prompt passed to <toksi-siagent> worker".to_string());
         }
-        let ports = crate::config::resolved_ports();
-        let gw_url = format!("http://127.0.0.1:{}/v1/chat/completions", ports.ai_gateway);
+        let target_url = self.effective_chat_completions_url();
+        let effective_mode = OrchestratorMode::from_str_loose(mode).unwrap_or(self.active_mode);
+        let mode_spec = resolve_mode_spec(effective_mode);
+        let effective_model = self.resolve_effective_model(&mode_spec.primary_model);
         let client = reqwest::blocking::Client::builder()
             .timeout(std::time::Duration::from_secs(10))
             .no_proxy()
             .build()
             .map_err(|e| format!("Failed building gateway HTTP client: {e}"))?;
-        let resp = client
-            .post(&gw_url)
+        let mut req = client
+            .post(&target_url)
+            .header("x-toksi-mode", mode_spec.mode_id)
+            .header("x-toksi-effort", self.active_effort.as_str());
+        for (hk, hv) in self.git_context_headers() {
+            req = req.header(hk, hv);
+        }
+        let resp = req
             .json(&serde_json::json!({
-                "model": "toksi-auto",
+                "model": effective_model,
                 "mode": mode,
                 "messages": [{ "role": "user", "content": prompt }],
             }))
             .send()
-            .map_err(|e| format!("AI Gateway {gw_url} unreachable: {e}"))?;
+            .map_err(|e| format!("Headroom/AI Gateway {target_url} unreachable: {e}"))?;
         if !resp.status().is_success() {
-            return Err(format!("AI Gateway returned HTTP {}", resp.status()));
+            return Err(format!("Headroom/AI Gateway returned HTTP {}", resp.status()));
         }
         let val: serde_json::Value = resp
             .json()

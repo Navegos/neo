@@ -113,7 +113,7 @@ pub fn parse_query_window_at(
     }
 
     // 3. Civil periods: last/this week, month, year
-    if q.contains("last week") || q.contains("semaine dernière") {
+    if q.contains("last week") || q.contains("semaine derni\u{00E8}re") {
         let since_monday = u64::from(today.weekday().num_days_from_monday());
         let current_monday = today.checked_sub_days(Days::new(since_monday))?;
         let last_monday = current_monday.checked_sub_days(Days::new(7))?;
@@ -135,13 +135,13 @@ pub fn parse_query_window_at(
         let first_next_month = first_this_month.checked_add_months(Months::new(1))?;
         return span_window(first_this_month, first_next_month, offset);
     }
-    if q.contains("last year") || q.contains("l'an dernier") || q.contains("année dernière") {
+    if q.contains("last year") || q.contains("l'an dernier") || q.contains("ann\u{00E9}e derni\u{00E8}re") {
         let y = today.year().checked_sub(1)?;
         let start = NaiveDate::from_ymd_opt(y, 1, 1)?;
         let end = NaiveDate::from_ymd_opt(today.year(), 1, 1)?;
         return span_window(start, end, offset);
     }
-    if q.contains("this year") || q.contains("cette année") {
+    if q.contains("this year") || q.contains("cette ann\u{00E9}e") {
         let start = NaiveDate::from_ymd_opt(today.year(), 1, 1)?;
         let end = NaiveDate::from_ymd_opt(today.year().checked_add(1)?, 1, 1)?;
         return span_window(start, end, offset);
@@ -187,9 +187,9 @@ pub fn parse_query_window_at(
         ("january", 1), ("february", 2), ("march", 3), ("april", 4),
         ("may", 5), ("june", 6), ("july", 7), ("august", 8),
         ("september", 9), ("october", 10), ("november", 11), ("december", 12),
-        ("janvier", 1), ("février", 2), ("mars", 3), ("avril", 4),
-        ("mai", 5), ("juin", 6), ("juillet", 7), ("août", 8),
-        ("septembre", 9), ("octobre", 10), ("novembre", 11), ("décembre", 12),
+        ("janvier", 1), ("f\u{00E9}vrier", 2), ("mars", 3), ("avril", 4),
+        ("mai", 5), ("juin", 6), ("juillet", 7), ("ao\u{00FB}t", 8),
+        ("septembre", 9), ("octobre", 10), ("novembre", 11), ("d\u{00E9}cembre", 12),
     ];
 
     for (m_name, m_num) in &months {

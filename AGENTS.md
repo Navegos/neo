@@ -180,18 +180,33 @@ Default voice: `caveman` (`/ultracave`, `/megacave`, `"stop caveman"` / `"normal
 
 **Invariant Check:** Minimal surgical diffs; zero hallucinated APIs or surprise dependencies; uncommitted work checkpointed and pushed before any git reset/restore; low token/context overhead; ambiguities surfaced before mutation; every claim backed by tool verification.
 
-## Strict Pure 7-Bit ASCII Policy (Mandatory)
+## Strict Pure 7-Bit ASCII & Natural English-US (en-US) Policy (Mandatory)
 
-- **Reference Policy**: Follow `.agents/rules/ascii-only.md` (`0x00`-`0x7F` only, `LF` line endings, zero UTF-8 BOM `\uFEFF`) for all file creations, edits, patches, and generated artifacts.
-- **Enforced Paths**: Every source, config, schema, query, CI/CD, architecture, and agent file (including `*.rs`, `*.ts`, `*.py`, `*.sh`, `*.ps1`, `*.toml`, `*.json`, `*.yaml`, `*.md`, and `.agents/**` / `.claude/**` / `.cursor/**` / `.github/**`) MUST contain **zero bytes above `0x7F`**.
-- **Forbidden Characters**: Never emit typographic punctuation (em/en dashes, curly quotes, ellipsis), box-drawing characters, Unicode arrows, bullets, math symbols, Greek letters, superscripts, fractions, emojis, non-breaking spaces (`\u00A0`), or zero-width characters (`\u200B`-`\u200D`, `\u2060`).
-- **Required Substitutions**:
+- **Reference Policy**: Follow `rules/strict-pure-ascii-policy.md` (`0x00`-`0x7F` only on disk, `LF` `\n` line endings, zero UTF-8 BOM `\uFEFF`) for all file creations, edits, patches, migrations, and generated artifacts.
+- **Enforced Paths (Zero Bytes Above `0x7F`)**:
+  - **Systems & Compiled Code**: `*.rs`, `*.c`, `*.cc`, `*.cpp`, `*.cxx`, `*.h`, `*.hpp`, `*.cu`, `*.cuh`, `*.hip`, `*.cl`, `*.m`, `*.mm`, `*.cs`, `*.fs`, `*.vb`, `*.go`, `*.mod`, `*.sum`, `*.zig`, `*.swift`, `*.kt`, `*.java`, `*.scala`, `*.groovy`, `*.gradle`.
+  - **Scripting, Web & Functional Code**: `*.py`, `*.pyx`, `*.ts`, `*.tsx`, `*.js`, `*.jsx`, `*.vue`, `*.svelte`, `*.astro`, `*.html`, `*.css`, `*.scss`, `*.lua`, `*.luau`, `*.rb`, `*.php`, `*.pl`, `*.r`, `*.jl`, `*.dart`, `*.ex`, `*.erl`, `*.hs`, `*.ml`, `*.clj`, `*.sh`, `*.bash`, `*.zsh`, `*.ps1`, `*.bat`, `*.cmd`.
+  - **Configs, Schemas, Queries & CI/CD**: `*.toml`, `*.ini`, `*.cfg`, `*.conf`, `*.env`, `*.json`, `*.json5`, `*.jsonc`, `*.jsonl`, `*.yaml`, `*.yml`, `*.ron`, `*.kdl`, `*.cue`, `*.dhall`, `*.nix`, `*.xml`, `*.svg`, `*.csproj`, `*.sql`, `*.ddl`, `*.dml`, `*.pgsql`, `*.mysql`, `*.sqlite`, `*.graphql`, `*.prisma`, `*.proto`, `Dockerfile`, `Makefile`, `CMakeLists.txt`, `Justfile`, `*.tf`, `*.hcl`, `*.bicep`, `*.rego`.
+  - **Internal Architecture, Research & Agent Files**: `**/research/**`, `**/RESEARCHPLAN.md`, `**/RESEARCHPLAN.txt`, `.agents/**`, `.claude/**`, `.cline/**`, `.codex/**`, `.copilot/**`, `.cursor/**`, `.gemini/**`, `.github/**`, `.grok/**`, `.toksi/**`, `agents/**`, `.clinerules`, `.cursorrules`, `.windsurfrules`, `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `GEMINI.md`.
+- **AST-Aware Distinction (`tree-sitter` Separation Rule)**:
+  - **Comments, Docstrings & Internal Docs**: Translate all non-English prose (CJK Chinese Simplified/Traditional Hanzi, Japanese Kanji/Hiragana/Katakana, Korean Hangul, Cyrillic, Arabic, and accented prose) into natural, idiomatic American English (`en-US`) and normalize all symbols/punctuation to plain ASCII text. Never leave raw UTF-8 glyphs or `\uXXXX` escape clutter inside comments (`//`, `/* */`, `///`, `#`, `--`) or docstrings.
+  - **Runtime String Literals (Code, Configs, Templates & SQL/DB)**: When UI/web presentation, public Markdown generation, i18n dictionaries, or UTF-8/UTF-16 parser/offset tests intentionally require non-ASCII glyphs, preserve exact runtime bytes while keeping the file 100% pure 7-bit ASCII on disk using language-native escapes:
+    - Brace escapes (`\u{XXXX}` / `\u{XXXXX}`): Rust, Zig, Swift, JS/TS (ES6+), Lua 5.3+/Luau, Ruby, PHP 7+, Dart, Elixir, OCaml.
+    - Fixed-width escapes (`\uXXXX` / `\U000XXXXX`): C, C++, CUDA, HIP, OpenCL, Obj-C, C#/.NET, Go, Python/Cython, R, Julia, TOML (no braces).
+    - UTF-16 surrogate pairs (`\uD83D\uDE00`): JSON/JSONC, Java, Kotlin, Scala, Groovy, Clojure.
+    - Hex/Markup/Style escapes: Perl/Erlang (`\x{XXXXX}`), Haskell (`\xXXXXX`), HTML/SVG/XML (`&#xXXXXX;`), CSS/SCSS (`\XXXXX `).
+    - SQL/Database literals: Postgres (`U&'\+0XXXXX'`), MySQL (`CHAR(0xF09F9880 USING utf8mb4)`), SQLite (`char(0x1F600)`).
+- **Forbidden Characters in Comments & Docs**: Never emit typographic punctuation (em/en dashes, curly quotes, ellipsis, fullwidth CJK punctuation), box-drawing characters, Unicode arrows, bullets, math/logic/set symbols, Greek variables (`alpha`, `delta`, `lambda`, `stddev`), superscripts (`^0`-`^n`, `^64`), vulgar fractions (`1/2`, `1/4`, `3/4`), circled digits (`(1)`-`(10)`), progress blocks (`#`, `.`), Braille spinners, emojis, non-breaking spaces (`\u00A0`), variation selectors (`\uFE00`-`\uFE0F`), or zero-width characters (`\u200B`-`\u200D`, `\u2060`).
+- **Required Substitutions (Markdown-Safe)**:
   - Tree branches: `|--` and `` `-- `` | Pipes & lines: `|`, `-`, `=`, `+`
-  - Dashes & quotes: `---` (em dash), `--` (en dash), `'` (single), `"` (double), `...` (ellipsis)
-  - Bullets & separators: `-` (never `*` or `|`, keeping Markdown tables and inline backticks `` ` `` intact)
-  - Arrows: `->`, `<-`, `^`, `v`, `<->`, `=>`, `<=`, `<=>`
-  - Status & workflow tags: `[DONE]`, `[FAIL]`, `[WARN]`, `[INFO]`, `[BLOCKED]`, `[DEBUG]`, `[TEST]`, `[FEAT]`, `[NEW]`, `[DOCS]`, `[CLEAN]`, `[LOCK]`
-  - Multi-byte string literals in code/tests: Use language-native pure-ASCII escapes (`\u{XXXX}` in Rust; `\uXXXX` in TOML/JSON/TS/Python) instead of raw UTF-8 glyphs.
-- **Exempted Paths**: Public root docs (`README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `LICENSE*`, `docs/public/**`) may contain clean UTF-8, **except** corrupted Windows-1252 mojibake sequences, which MUST still be repaired. Never modify vendored or build directories (`vendor/**`, `node_modules/**`, `target/**`, `dist/**`, `build/**`, `.git/**`).
-- **Pre-Completion Check**: Verify zero non-ASCII bytes (`[^\x00-\x7F]`) remain in any modified enforced file before finishing a task.
+  - Dashes & quotes: `---` (em dash), `--` (en dash), `'` (single quote), `"` (double quote), `...` (ellipsis), `<<` / `>>` (guillemets)
+  - Bullets & separators: `-` (never `*` or `|`, preserving Markdown tables, inline backticks `` ` ``, and triple-backtick fences intact)
+  - Arrows: `->`, `<-`, `^`, `v`, `<->`, `|`, `=>`, `<=`, `<=>`, `>`
+  - Checkboxes & status tags: `[x]`, `[ ]`, `[DONE]`, `[FAIL]`, `[WARN]`, `[INFO]`, `[BLOCKED]`, `[?]`, `[*]`, `[DEBUG]`, `[TEST]`, `[FEAT]`, `[NEW]`, `[DOCS]`, `[CLEAN]`, `[LOCK]`
+- **Exempted Paths & Mojibake Repair (`MojibakeLab` / `python-ftfy`)**:
+  - Public root docs (`README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `LICENSE*`, `docs/public/**`) may use clean UTF-8 badges and symbols, **except** corrupted Windows-1252 / Latin-1 double-encoded mojibake sequences, which MUST still be repaired across all Markdown files.
+  - Never modify vendored, dependency, build, or VCS directories (`.agents/vendor/**`, `vendor/**`, `third_party/**`, `node_modules/**`, `target/**`, `dist/**`, `build/**`, `.git/**`).
+- **Automated Tooling & Pre-Completion Audit**:
+  - Use `tree-sitter` to separate AST string literals from comments/docs before normalizing, `python-ftfy` / `MojibakeLab` to repair mojibake in Markdown, and `aichat` for batch `en-US` translation of CJK/non-English prose while preserving identifiers and placeholders (`{}`, `%s`, `${var}`).
+  - Run `[^\x00-\x7F]+` across all modified enforced files (and `[\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF]+` for stray CJK text) to confirm zero non-ASCII bytes remain before finishing any task.
 </enforce>

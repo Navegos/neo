@@ -32,29 +32,29 @@ pub fn render_warroom_view(f: &mut Frame, area: Rect, app: &App) {
         Line::from(vec![
             Span::styled(" TokenSpeed TTFT: ", Style::default().fg(Color::DarkGray)),
             Span::styled(format!("{:.2} ms", wr.ttft_ms), Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
-            Span::raw("   │   "),
+            Span::raw("   \u{2502}   "),
             Span::styled("TPOT: ", Style::default().fg(Color::DarkGray)),
             Span::styled(format!("{:.2} ms", wr.tpot_ms), Style::default().fg(Color::Green).add_modifier(Modifier::BOLD)),
-            Span::raw("   │   "),
+            Span::raw("   \u{2502}   "),
             Span::styled("OpenInference Spans: ", Style::default().fg(Color::DarkGray)),
             Span::styled(format!("{}", wr.openinference_spans), Style::default().fg(Color::Magenta).add_modifier(Modifier::BOLD)),
         ]),
         Line::from(vec![
             Span::styled(" GPU (vmon/cuda-rust): ", Style::default().fg(Color::DarkGray)),
             Span::styled(format!("{:.1}%", wr.gpu_utilization_pct), Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)),
-            Span::raw("   │   "),
+            Span::raw("   \u{2502}   "),
             Span::styled("VRAM: ", Style::default().fg(Color::DarkGray)),
             Span::styled(
                 format!("{} / {} MB", wr.gpu_memory_used_bytes / (1024 * 1024), wr.gpu_memory_total_bytes / (1024 * 1024)),
                 Style::default().fg(Color::White),
             ),
-            Span::raw("   │   "),
+            Span::raw("   \u{2502}   "),
             Span::styled("Active In-Flight: ", Style::default().fg(Color::DarkGray)),
             Span::styled(format!("{}", wr.active_requests), Style::default().fg(Color::Cyan)),
         ]),
     ];
     let kpi_block = Block::default()
-        .title(" The War Room — TokenSpeed, GPU & OpenInference Telemetry ")
+        .title(" The War Room \u{2014} TokenSpeed, GPU & OpenInference Telemetry ")
         .borders(Borders::ALL)
         .border_style(Style::default().fg(Color::Cyan));
     f.render_widget(Paragraph::new(kpi_lines).block(kpi_block), chunks[0]);
@@ -108,7 +108,7 @@ pub fn render_warroom_view(f: &mut Frame, area: Rect, app: &App) {
         Line::from(vec![
             Span::styled(" Context Watchdog: ", Style::default().fg(Color::DarkGray)),
             Span::styled(format!("{} / 200000 tokens", wr.input_tokens), Style::default().fg(Color::White)),
-            Span::raw("   │   "),
+            Span::raw("   \u{2502}   "),
             Span::styled("Pruning Tier: ", Style::default().fg(Color::DarkGray)),
             Span::styled(wr.pruning_tier.clone(), Style::default().fg(Color::Green)),
         ]),

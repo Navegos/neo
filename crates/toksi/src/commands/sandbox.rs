@@ -4,7 +4,7 @@
 // file: crates/toksi/src/commands/sandbox.rs
 // created: 2026-11-21
 
-//! CLI handler for `toksi sandbox` — Docker Sandboxes (`sbx` / `sandboxd`) 29-verb parity
+//! CLI handler for `toksi sandbox` --- Docker Sandboxes (`sbx` / `sandboxd`) 29-verb parity
 //! unified across 3-OS native, `sandbox-runtime`, `OpenShell`, `E2B`, and `sbx` backends.
 
 #![deny(unsafe_code)]

@@ -16,7 +16,7 @@ use crate::util::colors::*;
 
 pub fn print_rules_help() {
     println!(
-        "toksi rules — Manage externalized coding rules & skills (principles, caveman, ponytail)\n\n\
+        "toksi rules \u{2014} Manage externalized coding rules & skills (principles, caveman, ponytail)\n\n\
         Usage:\n\
           toksi rules list\n\
           toksi rules show <rule|mode|spec> [--cursor] [--body]\n\
@@ -397,7 +397,7 @@ pub fn run_rules_cli(args: &[String]) -> i32 {
                 }
             };
             println!(
-                "=== SkillDoctor Grade: {} ({}/100) — {} files ({} err, {} warn, {} info) ===",
+                "=== SkillDoctor Grade: {} ({}/100) \u{2014} {} files ({} err, {} warn, {} info) ===",
                 report.grade,
                 report.score,
                 report.files.len(),
@@ -479,7 +479,7 @@ pub fn run_rules_cli(args: &[String]) -> i32 {
                     );
                     for entry in &cat.entries {
                         println!(
-                            "  [{} {:>3}] {} ({}) — triggers: {}",
+                            "  [{} {:>3}] {} ({}) \u{2014} triggers: {}",
                             entry.grade,
                             entry.score,
                             entry.name,

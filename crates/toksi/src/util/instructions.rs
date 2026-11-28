@@ -142,7 +142,7 @@ static AGENT_INSTRUCTIONS_CACHE: OnceLock<String> = OnceLock::new();
 
 fn build_fallback_instructions() -> String {
     format!(
-        "# Agent Instructions\n\nApply on every coding task:\n\n**Skills (apply):**\n- Principles — think, simplify, edit surgically, verify.\n- Response Style (caveman) — terse prose, full technical accuracy.\n- Build Discipline (ponytail) — reuse first, write only what must exist.\n\n**Tools (call):**\n- Code Index (codegraph) — MCP `codegraph_explore` for structure, flows, dependencies.\n- Context Tools (ctxmode) — MCP `ctx_*` for large, uncertain, multi-source analysis.\n- Project Memory (projectmem) — MCP tools log issues, attempts, fixes, decisions, gotchas.\n\n## Principles\n\n{}\n\n## Response Style (caveman)\n\n{}\n\n## Build Discipline (ponytail)\n\n{}\n\n## Code Index (codegraph)\n\nMCP tool `codegraph_explore` gives source, call path, and blast radius in one call.\n\n## Context Tools (ctxmode)\n\nMCP tools `ctx_*` keep large or uncertain analysis out of context.\n\n## Project Memory (projectmem)\n\nMCP tools record issues, attempts, fixes, decisions, and gotchas.\n",
+        "# Agent Instructions\n\nApply on every coding task:\n\n**Skills (apply):**\n- Principles \u{2014} think, simplify, edit surgically, verify.\n- Response Style (caveman) \u{2014} terse prose, full technical accuracy.\n- Build Discipline (ponytail) \u{2014} reuse first, write only what must exist.\n\n**Tools (call):**\n- Code Index (codegraph) \u{2014} MCP `codegraph_explore` for structure, flows, dependencies.\n- Context Tools (ctxmode) \u{2014} MCP `ctx_*` for large, uncertain, multi-source analysis.\n- Project Memory (projectmem) \u{2014} MCP tools log issues, attempts, fixes, decisions, gotchas.\n\n## Principles\n\n{}\n\n## Response Style (caveman)\n\n{}\n\n## Build Discipline (ponytail)\n\n{}\n\n## Code Index (codegraph)\n\nMCP tool `codegraph_explore` gives source, call path, and blast radius in one call.\n\n## Context Tools (ctxmode)\n\nMCP tools `ctx_*` keep large or uncertain analysis out of context.\n\n## Project Memory (projectmem)\n\nMCP tools record issues, attempts, fixes, decisions, and gotchas.\n",
         crate::rules::RuleKind::Principles.section_body(),
         crate::rules::RuleKind::Caveman.section_body(),
         crate::rules::RuleKind::Ponytail.section_body(),
@@ -206,7 +206,7 @@ pub fn section_markers(owner: &str) -> Vec<&'static str> {
     let legacy: &[&str] = match owner {
         "principles" => &[
             "## 1. Principles",
-            "## Principles (craft) →",
+            "## Principles (craft) \u{2192}",
             "## Principles (craft)",
         ],
         "caveman" => &[
@@ -231,13 +231,13 @@ pub fn section_markers(owner: &str) -> Vec<&'static str> {
         "codegraph" => &[
             "## 4. Code Search",
             "## Codegraph",
-            "## Codegraph — MUST USE FOR CODE",
+            "## Codegraph \u{2014} MUST USE FOR CODE",
             "## Code Index (codegraph)",
         ],
         "ctxmode" | "context-mode" | "context" => &[
             "## 5. Context Control",
             "## Context Tools",
-            "## Context Tools — MUST USE FOR DATA",
+            "## Context Tools \u{2014} MUST USE FOR DATA",
             "## Context Tools (context-mode)",
             "## Context Tools (ctxmode)",
         ],

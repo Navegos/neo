@@ -37,12 +37,45 @@ struct ConfigRepositoriesToml {
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(default)]
 struct RepositoriesSection {
+    advisory_dir: Option<String>,
     skills_dir: Option<String>,
     skills_remote: Option<String>,
     skills_pages_url: Option<String>,
     user_skills_dir: Option<String>,
     stage_dir_outside_crates: Option<String>,
-    neo_dir: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct DetectedEcosystemRepos {
+    pub neo_root: Option<PathBuf>,
+    pub advisory_root: Option<PathBuf>,
+    pub skills_root: Option<PathBuf>,
+}
+
+/// Discover `<neo>`, `<advisory>`, and `<skills>` roots dynamically via `.git/config` remotes & sibling folders.
+pub fn detect_ecosystem_repos(start: Option<&Path>) -> DetectedEcosystemRepos {
+    use crate::tools::git_engineer::{discover_sibling_ecosystem_repos, EcosystemRepoRole};
+    let anchor = start
+        .map(Path::to_path_buf)
+        .or_else(|| std::env::current_dir().ok())
+        .or_else(|| option_env!("CARGO_MANIFEST_DIR").map(PathBuf::from));
+    let mut detected = DetectedEcosystemRepos::default();
+    if let Some(seed) = anchor {
+        for snap in discover_sibling_ecosystem_repos(&seed) {
+            let clean = PathBuf::from(normalize_path(&snap.repo_root.to_string_lossy()));
+            match snap.role {
+                EcosystemRepoRole::Neo if detected.neo_root.is_none() => detected.neo_root = Some(clean),
+                EcosystemRepoRole::Advisory if detected.advisory_root.is_none() => {
+                    detected.advisory_root = Some(clean);
+                }
+                EcosystemRepoRole::Skills if detected.skills_root.is_none() => {
+                    detected.skills_root = Some(clean);
+                }
+                _ => {}
+            }
+        }
+    }
+    detected
 }
 
 /// Resolved externalized repository & staging paths for `<neo>` and `<skills>`.
@@ -82,13 +115,14 @@ fn expand_tilde_path(raw: &str, neo_root: Option<&Path>) -> PathBuf {
 }
 
 fn has_staged_assets(dir: &Path) -> bool {
-    dir.join("rules").join("principles.md").is_file()
+    dir.join("agents").join("rules").join("principles.md").is_file()
+        || dir.join("agents").join("agent_instructions.md").is_file()
         || dir.join("agents").join("skills").join("principles").join("SKILL.md").is_file()
         || dir.join("inspect-vault").join("skills").join("rules").join("principles.md").is_file()
 }
 
-/// Locates `<neo>` workspace root by walking environment hints, `current_dir()`,
-/// `current_exe()` ancestors, and compile-time `CARGO_MANIFEST_DIR`.
+/// Locates `<neo>` workspace root by walking environment hints, `.git/config` ecosystem
+/// remotes, `current_dir()`, `current_exe()` ancestors, and compile-time `CARGO_MANIFEST_DIR`.
 pub fn detect_neo_root() -> Option<PathBuf> {
     if let Ok(env_root) = std::env::var("TOKSI_NEO_ROOT") {
         let p = PathBuf::from(normalize_path(&env_root));
@@ -106,6 +140,14 @@ pub fn detect_neo_root() -> Option<PathBuf> {
     }
     if let Some(manifest) = option_env!("CARGO_MANIFEST_DIR") {
         seeds.push(PathBuf::from(manifest));
+    }
+
+    for seed in &seeds {
+        if let Some(neo) = detect_ecosystem_repos(Some(seed)).neo_root
+            && has_staged_assets(&neo)
+        {
+            return Some(neo);
+        }
     }
 
     for seed in seeds {
@@ -140,13 +182,7 @@ impl SkillsRepoConfig {
     }
 
     fn from_repositories_section(toml_cfg: RepositoriesSection, neo_root: Option<PathBuf>) -> Self {
-        let effective_neo = toml_cfg
-            .neo_dir
-            .as_deref()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(|p| expand_tilde_path(p, neo_root.as_deref()))
-            .or(neo_root);
+        let effective_neo = neo_root;
 
         let home_dir = home();
         let default_user_skills = if home_dir.is_empty() {
@@ -171,17 +207,16 @@ impl SkillsRepoConfig {
                     .unwrap_or_else(|| PathBuf::from("agents"))
             });
 
-        let stage_rules_dir = effective_neo
-            .as_ref()
-            .map(|r| r.join("rules"))
-            .unwrap_or_else(|| PathBuf::from("rules"));
+        let stage_rules_dir = stage_agents_dir.join("rules");
 
+        let ecosystem = detect_ecosystem_repos(effective_neo.as_deref());
         let skills_dir = toml_cfg
             .skills_dir
             .as_deref()
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .map(|p| expand_tilde_path(p, effective_neo.as_deref()))
+            .or_else(|| ecosystem.skills_root.filter(|p| p.is_dir()))
             .unwrap_or_else(|| {
                 effective_neo
                     .as_ref()
@@ -220,6 +255,7 @@ impl SkillsRepoConfig {
     fn rule_search_roots(&self) -> Vec<PathBuf> {
         let mut roots = Vec::new();
         roots.push(self.stage_rules_dir.clone());
+        roots.push(self.stage_agents_dir.clone());
         roots.push(self.skills_dir.join("rules"));
         let h = home();
         if !h.is_empty() {
@@ -787,7 +823,7 @@ pub fn audit_neo_skills_hygiene(
     {
         let mut scoped_cfg = SkillsRepoConfig::load();
         scoped_cfg.neo_root = Some(neo_root.to_path_buf());
-        scoped_cfg.stage_rules_dir = neo_root.join("rules");
+        scoped_cfg.stage_rules_dir = neo_root.join("agents").join("rules");
         scoped_cfg.stage_agents_dir = neo_root.join("agents");
         scoped_cfg.skills_dir = neo_root.join("inspect-vault").join("skills");
         scoped_cfg.user_skills_dir = neo_root.join(".agents").join("skills");
@@ -827,13 +863,14 @@ mod tests {
     #[test]
     fn test_empty_repositories_fields_fall_back_to_detected_defaults() {
         let parsed: ConfigRepositoriesToml = toml::from_str(
-            "[repositories]\nneo_dir = \"\"\nstage_dir_outside_crates = \"  \"\nskills_dir = \"\"\nuser_skills_dir = \"\"\n",
+            "[repositories]\nadvisory_dir = \"\"\nstage_dir_outside_crates = \"  \"\nskills_dir = \"\"\nuser_skills_dir = \"\"\n",
         )
         .expect("parse repositories table");
         let cfg = SkillsRepoConfig::from_repositories_section(parsed.repositories, detect_neo_root());
         assert!(cfg.neo_root.is_some());
         assert!(cfg.stage_rules_dir.join("principles.md").is_file());
         assert!(cfg.stage_agents_dir.join("skills/principles/SKILL.md").is_file());
+        assert!(cfg.stage_agents_dir.join("agent_instructions.md").is_file());
         assert!(!cfg.skills_dir.as_os_str().is_empty());
         assert!(!cfg.user_skills_dir.as_os_str().is_empty());
     }

@@ -33,6 +33,7 @@ use crate::commands::test_runner::{
 use crate::gateway::cascade::FailureClass;
 use crate::projectmem::plan_checkpoint::{
     append_checkpoint_event, load_plan_checkpoint, save_plan_checkpoint, sync_plan_md_checkboxes,
+    ResumePreflightReport,
     validate_dirty_tree_and_plugins, CheckpointStatus, PlanCheckpoint, YieldReason,
 };
 use crate::projectmem::store::{atomic_write_file, find_repo_root, TOKSI_MEM_SUBDIR};
@@ -110,13 +111,21 @@ pub struct OrchestrationJournalEntry {
     pub detail: String,
 }
 
+fn resolve_resume_root(repo_root: &Path) -> PathBuf {
+    if repo_root.join(".toksi").is_dir() || repo_root.join(".git").exists() {
+        repo_root.to_path_buf()
+    } else {
+        find_repo_root(Some(repo_root))
+    }
+}
+
 pub struct OrchestrationJournal {
     mem_dir: PathBuf,
 }
 
 impl OrchestrationJournal {
     pub fn for_repo(repo_root: &Path) -> Self {
-        let root = find_repo_root(Some(repo_root));
+        let root = resolve_resume_root(repo_root);
         Self {
             mem_dir: root.join(TOKSI_MEM_SUBDIR),
         }
@@ -220,7 +229,7 @@ pub struct WorkerLeaseRegistry {
 
 impl WorkerLeaseRegistry {
     pub fn for_repo(repo_root: &Path) -> Self {
-        let root = find_repo_root(Some(repo_root));
+        let root = resolve_resume_root(repo_root);
         Self {
             mem_dir: root.join(TOKSI_MEM_SUBDIR),
         }
@@ -340,7 +349,11 @@ impl WorkerLeaseRegistry {
                 false
             }
         });
-        let res = self.write_unlocked(&doc);
+        let res = if reaped.is_empty() {
+            Ok(())
+        } else {
+            self.write_unlocked(&doc)
+        };
         let _ = lock_file.unlock();
         res?;
         Ok(reaped)
@@ -525,10 +538,20 @@ pub fn prepare_cross_chat_resume(
     repo_root: &Path,
     plan_id: &str,
 ) -> Result<CrossChatResumeReport, String> {
-    let root = find_repo_root(Some(repo_root));
+    let root = resolve_resume_root(repo_root);
     let cp = load_plan_checkpoint(Some(&root), plan_id)
         .map_err(|e| format!("Failed loading checkpoint '{plan_id}': {e}"))?;
     let preflight = validate_dirty_tree_and_plugins(Some(&root), &cp);
+    prepare_cross_chat_resume_with_loaded(&root, &cp, &preflight)
+}
+
+/// Fast single-pass resume report when checkpoint and preflight are already loaded.
+pub fn prepare_cross_chat_resume_with_loaded(
+    repo_root: &Path,
+    cp: &PlanCheckpoint,
+    preflight: &ResumePreflightReport,
+) -> Result<CrossChatResumeReport, String> {
+    let root = resolve_resume_root(repo_root);
 
     let leases = WorkerLeaseRegistry::for_repo(&root);
     let reaped_stale_workers = leases.reap_stale_leases(process_alive)?;
@@ -553,12 +576,12 @@ pub fn prepare_cross_chat_resume(
         .unwrap_or(0);
 
     Ok(CrossChatResumeReport {
-        plan_id: cp.plan_id,
-        title: cp.title,
-        active_phase: cp.active_phase,
-        active_byok_profile: cp.active_byok_profile,
+        plan_id: cp.plan_id.clone(),
+        title: cp.title.clone(),
+        active_phase: cp.active_phase.clone(),
+        active_byok_profile: cp.active_byok_profile.clone(),
         next_step_index: preflight.next_step_index,
-        next_step_title: preflight.next_step_title,
+        next_step_title: preflight.next_step_title.clone(),
         completed_count: preflight.completed_count,
         total_steps: preflight.total_steps,
         blake3_verified_files,
@@ -582,11 +605,21 @@ fn detect_unchanged_green_suites(root: &Path) -> Vec<String> {
         return Vec::new();
     }
     let mut skipped = BTreeSet::new();
+    let mut tree_cache: std::collections::BTreeMap<&[String], String> =
+        std::collections::BTreeMap::new();
     for (name, suite) in &manifest.suites {
-        if suite.last_passed_unix > 0
-            && compute_tree_blake3(root, &suite.watched_paths) == suite.tree_blake3
-        {
-            skipped.insert(name.clone());
+        if suite.last_passed_unix > 0 {
+            let watched = suite.watched_paths.as_slice();
+            let actual = if let Some(cached) = tree_cache.get(watched) {
+                cached.as_str()
+            } else {
+                let computed = compute_tree_blake3(root, &suite.watched_paths);
+                tree_cache.insert(watched, computed);
+                tree_cache.get(watched).map(String::as_str).unwrap_or("")
+            };
+            if actual == suite.tree_blake3 {
+                skipped.insert(name.clone());
+            }
         }
     }
     skipped.into_iter().collect()

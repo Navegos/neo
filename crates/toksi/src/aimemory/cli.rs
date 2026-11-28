@@ -10,7 +10,7 @@ use crate::aimemory::handoff::{HandoffStore, NewHandoff};
 
 pub fn print_handoff_help() {
     println!(
-        "toksi handoff — Multi-agent claim-once context handoffs across 17+ agents\n\n\
+        "toksi handoff \u{2014} Multi-agent claim-once context handoffs across 17+ agents\n\n\
         Usage:\n\
           toksi handoff offer <title> --task <task> --from <agent> [--to <agent>] [--files <list>] [--unresolved <list>] [--next <list>] [--notes <text>]\n\
           toksi handoff claim <id> --agent <agent>\n\

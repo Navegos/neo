@@ -188,7 +188,7 @@ pub fn is_daemon_running() -> bool {
 
 fn daemon_help_text() -> String {
     format!(
-        "{} — toksi unified 8-port multi-process supervisor (`toksi _worker <role>`)\n\n\
+        "{} \u{2014} toksi unified 8-port multi-process supervisor (`toksi _worker <role>`)\n\n\
         {}\n  toksi daemon start [--agents <list>]          Start multi-process supervisor in background (detached cockpit)\n\
           toksi daemon stop                             Gracefully drain & reap all workers and clean env\n\
           toksi daemon status                           Check daemon and 8-port worker health\n\
@@ -453,49 +453,49 @@ fn daemon_status() -> i32 {
     ));
     L.raw(&format!(
         "  {} Headroom proxy ({}): {}",
-        if hr_running { C.green(Sym::CHECK) } else { C.gray("•") },
+        if hr_running { C.green(Sym::CHECK) } else { C.gray("\u{2022}") },
         ports.headroom_proxy,
         if hr_running { "running" } else { "stopped" }
     ));
     L.raw(&format!(
         "  {} Grok OAuth proxy ({}): {}",
-        if grok_running { C.green(Sym::CHECK) } else { C.gray("•") },
+        if grok_running { C.green(Sym::CHECK) } else { C.gray("\u{2022}") },
         ports.grok_oauth_proxy,
         if grok_running { "running" } else { "stopped" }
     ));
     L.raw(&format!(
         "  {} Copilot VS Code proxy ({}): {}",
-        if copilot_running { C.green(Sym::CHECK) } else { C.gray("•") },
+        if copilot_running { C.green(Sym::CHECK) } else { C.gray("\u{2022}") },
         ports.copilot_vscode_proxy,
         if copilot_running { "running" } else { "stopped" }
     ));
     L.raw(&format!(
         "  {} Copilot CLI proxy ({}): {}",
-        if copilot_cli_running { C.green(Sym::CHECK) } else { C.gray("•") },
+        if copilot_cli_running { C.green(Sym::CHECK) } else { C.gray("\u{2022}") },
         ports.copilot_cli_proxy,
         if copilot_cli_running { "running" } else { "stopped" }
     ));
     L.raw(&format!(
         "  {} Unified Protocol Bus ({}): {}",
-        if bus_running { C.green(Sym::CHECK) } else { C.gray("•") },
+        if bus_running { C.green(Sym::CHECK) } else { C.gray("\u{2022}") },
         ports.protocol_bus,
         if bus_running { "running" } else { "stopped" }
     ));
     L.raw(&format!(
         "  {} BYOK Multi-Profile gateway ({}): {}",
-        if byok_running { C.green(Sym::CHECK) } else { C.gray("•") },
+        if byok_running { C.green(Sym::CHECK) } else { C.gray("\u{2022}") },
         ports.byok_gateway,
         if byok_running { "running" } else { "stopped" }
     ));
     L.raw(&format!(
         "  {} AI Gateway ({}): {}",
-        if gw_running { C.green(Sym::CHECK) } else { C.gray("•") },
+        if gw_running { C.green(Sym::CHECK) } else { C.gray("\u{2022}") },
         ports.ai_gateway,
         if gw_running { "running" } else { "stopped" }
     ));
     L.raw(&format!(
         "  {} Web Dashboard Cockpit ({}): {}",
-        if dash_running { C.green(Sym::CHECK) } else { C.gray("•") },
+        if dash_running { C.green(Sym::CHECK) } else { C.gray("\u{2022}") },
         ports.dashboard,
         if dash_running { "running" } else { "stopped" }
     ));
@@ -610,7 +610,7 @@ fn daemon_stop() -> i32 {
     }
 
     if !is_daemon_running() {
-        L.raw(&format!("  {} Toksi daemon is not running", C.dim("•")));
+        L.raw(&format!("  {} Toksi daemon is not running", C.dim("\u{2022}")));
         return 0;
     }
 
@@ -796,31 +796,31 @@ async fn run_supervised_daemon_async(
     let fmt_state = |enabled: bool| if enabled { "active" } else { "skipped (unconfigured)" };
     L.raw(&format!(
         "  {} Supervised 8-port multi-process control plane ({} worker processes):\n\
-           {} Headroom Proxy (:{p_hr}) — {}\n\
-           {} Grok OAuth Proxy (:{p_grok}) — {}\n\
-           {} Copilot VS Code Proxy (:{p_copilot}) — {}\n\
-           {} Copilot CLI Proxy (:{p_copilot_cli}) — {}\n\
-           {} Unified Protocol Bus (:{p_bus}) — {}\n\
-           {} BYOK Multi-Profile Gateway (:{p_byok}) — {}\n\
-           {} AI Gateway (:{p_gw}) — {}\n\
-           {} Web Dashboard Cockpit (:{p_dash}) — {}",
+           {} Headroom Proxy (:{p_hr}) \u{2014} {}\n\
+           {} Grok OAuth Proxy (:{p_grok}) \u{2014} {}\n\
+           {} Copilot VS Code Proxy (:{p_copilot}) \u{2014} {}\n\
+           {} Copilot CLI Proxy (:{p_copilot_cli}) \u{2014} {}\n\
+           {} Unified Protocol Bus (:{p_bus}) \u{2014} {}\n\
+           {} BYOK Multi-Profile Gateway (:{p_byok}) \u{2014} {}\n\
+           {} AI Gateway (:{p_gw}) \u{2014} {}\n\
+           {} Web Dashboard Cockpit (:{p_dash}) \u{2014} {}",
         C.green(Sym::CHECK),
         workers.len(),
-        C.cyan("•"),
+        C.cyan("\u{2022}"),
         fmt_state(plan.headroom_proxy),
-        C.cyan("•"),
+        C.cyan("\u{2022}"),
         fmt_state(plan.grok_oauth_proxy),
-        C.cyan("•"),
+        C.cyan("\u{2022}"),
         fmt_state(plan.copilot_vscode_proxy),
-        C.cyan("•"),
+        C.cyan("\u{2022}"),
         fmt_state(plan.copilot_cli_proxy),
-        C.cyan("•"),
+        C.cyan("\u{2022}"),
         fmt_state(plan.protocol_bus),
-        C.cyan("•"),
+        C.cyan("\u{2022}"),
         fmt_state(plan.byok_gateway),
-        C.cyan("•"),
+        C.cyan("\u{2022}"),
         fmt_state(plan.ai_gateway),
-        C.cyan("•"),
+        C.cyan("\u{2022}"),
         fmt_state(plan.dashboard),
     ));
 

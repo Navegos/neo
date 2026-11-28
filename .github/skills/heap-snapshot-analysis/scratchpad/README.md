@@ -1,5 +1,5 @@
 # This folder is a scratchpad for heap snapshot investigation scripts.
-# Files here are gitignored — write freely.
+# Files here are gitignored --- write freely.
 #
 # Organization:
 #   Put each investigation in a dated subfolder:

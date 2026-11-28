@@ -108,6 +108,34 @@ impl NetworkServiceRouteTable {
         self.route_for_port(port)
             .map(|b| b.service_role.ipc_endpoint())
     }
+
+    /// Register all 12 distinct service ports into the route table, failing fast on collisions.
+    pub fn register_unified_service_ports(&mut self, ports: &PortsConfig) -> Result<usize, String> {
+        ports.validate().map_err(|e| e.to_string())?;
+        let entries = [
+            (ports.headroom_proxy, WorkerRole::Port8787, "http/sse/copilot-consolidated"),
+            (ports.grok_oauth_proxy, WorkerRole::Port8788, "http/sse"),
+            (ports.copilot_vscode_proxy, WorkerRole::Port8789, "http/sse/compat"),
+            (ports.copilot_cli_proxy, WorkerRole::Port8790, "http/sse/compat"),
+            (ports.protocol_bus, WorkerRole::Port9098, "mcp/a2a/acp/anp/quic/ide"),
+            (ports.ai_gateway, WorkerRole::Port9099, "http/sse/otel"),
+            (ports.dashboard, WorkerRole::Port9100, "http/sse/cockpit"),
+            (ports.sast_service, WorkerRole::Security, "sast/41-lang"),
+            (ports.plugin_host, WorkerRole::Siagent, "plugins/10-surfaces"),
+            (ports.otel_http, WorkerRole::Cluster, "otel/http"),
+            (ports.prometheus_metrics, WorkerRole::NetworkManager, "prometheus/metrics"),
+            (ports.byok_gateway, WorkerRole::Port18787, "http/sse/adc"),
+        ];
+        for (port, role, proto) in entries {
+            self.claim_port(PortRouteBinding {
+                port,
+                service_role: role,
+                protocol: proto.to_string(),
+                enabled: true,
+            })?;
+        }
+        Ok(entries.len())
+    }
 }
 
 pub async fn bind_single_owner_listeners(

@@ -31,7 +31,7 @@ pub fn synthesize_openwiki_markdown(
     }
 
     let mut out = String::new();
-    out.push_str(&format!("# OpenWiki Architecture — {project_name}\n\n"));
+    out.push_str(&format!("# OpenWiki Architecture \u{2014} {project_name}\n\n"));
     out.push_str(&format!(
         "Indexed files: {} | Call edges: {}\n\n",
         by_file.len(),

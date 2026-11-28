@@ -26,7 +26,7 @@ use super::summary::regenerate_summary;
 
 pub fn print_mem_help() {
     println!(
-        "toksi mem — Project memory and failure prevention for humans and AI tools\n\n\
+        "toksi mem \u{2014} Project memory and failure prevention for humans and AI tools\n\n\
         Usage:\n\
           toksi mem init [--purpose <text>]\n\
           toksi mem log | log-issue <text> [--at <file:line>]\n\
@@ -965,7 +965,7 @@ pub fn run_mem_cli(args: &[String]) -> i32 {
                         } else {
                             for cp in list {
                                 println!(
-                                    "{} [{:?}] step {}/{} — {}",
+                                    "{} [{:?}] step {}/{} \u{2014} {}",
                                     cp.plan_id, cp.status, cp.current_step, cp.total_steps, cp.title
                                 );
                             }

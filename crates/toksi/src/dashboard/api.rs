@@ -1075,6 +1075,10 @@ pub fn handle_plugins_get() -> serde_json::Value {
     })
 }
 
+pub fn handle_plugins_mounts() -> serde_json::Value {
+    crate::plugins::global_plugin_registry().list_mount_surfaces()
+}
+
 #[derive(Deserialize)]
 pub struct PluginToggleReq {
     pub id: String,

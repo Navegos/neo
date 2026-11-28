@@ -321,7 +321,7 @@ impl PolyglotSandbox {
         let mut final_stdout = filtered_stdout;
         if req.summary == Some(true) {
             let full_bytes = raw_stdout_str.len() + raw_stderr_str.len();
-            let summary_head = format!("exit {} · {} B\n```{}\n{}\n```\n", exit_code, full_bytes, lang, req.code);
+            let summary_head = format!("exit {} \u{00B7} {} B\n```{}\n{}\n```\n", exit_code, full_bytes, lang, req.code);
             final_stdout = format!("{}{}", summary_head, final_stdout);
         }
 

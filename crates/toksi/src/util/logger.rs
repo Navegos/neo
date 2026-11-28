@@ -122,7 +122,7 @@ impl Logger {
         if subtitle.len() > width {
             width = subtitle.len();
         }
-        let line = "─".repeat(width + 4);
+        let line = "\u{2500}".repeat(width + 4);
         emit_stdout(&format!("\n{}", C.cyan(&line)));
         emit_stdout(&format!("  {}", C.bold(&C.cyan(title))));
         if !subtitle.is_empty() {

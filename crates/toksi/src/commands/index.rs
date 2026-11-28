@@ -198,7 +198,7 @@ pub fn run_index(opts: InitOptions, auto: bool) -> i32 {
             match index_fn(&dir, &ro) {
                 Ok(true) => {
                     if !auto {
-                        L.raw(&format!("  {} {}  {}", C.green("✔"), t.label, C.gray("indexed")));
+                        L.raw(&format!("  {} {}  {}", C.green("[DONE]"), t.label, C.gray("indexed")));
                     }
                 }
                 Ok(false) => {
@@ -219,7 +219,7 @@ pub fn run_index(opts: InitOptions, auto: bool) -> i32 {
                     } else {
                         L.raw(&format!(
                             "  {} {}  {}",
-                            C.red("✖"),
+                            C.red("?"),
                             t.label,
                             C.gray(&e.to_string())
                         ));
@@ -235,9 +235,9 @@ pub fn run_index(opts: InitOptions, auto: bool) -> i32 {
 
     L.raw("");
     if failed == 0 {
-        L.raw(&format!("  {}", C.green("✔ Project indexed.")));
+        L.raw(&format!("  {}", C.green("[DONE] Project indexed.")));
     } else {
-        L.raw(&format!("  {} Some tools could not index.", C.yellow("⚠")));
+        L.raw(&format!("  {} Some tools could not index.", C.yellow("[WARN]")));
     }
     L.raw("");
 
